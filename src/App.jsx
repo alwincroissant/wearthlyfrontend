@@ -39,9 +39,30 @@ let deactivationHandlingPromise = null;
 
 const DashboardRedirect = () => {
   const { user } = useSelector((state) => state.auth);
+  const applicationStatus = user?.riderApplication?.status;
   if (user?.role === "admin") return <Navigate to="/admin/dashboard" replace />;
-  if (user?.role === "rider") return <Navigate to="/rider/dashboard" replace />;
+  if (user?.role === "rider" || applicationStatus === "approved") {
+    return <Navigate to="/rider/dashboard" replace />;
+  }
+  if (applicationStatus === "pending" || applicationStatus === "rejected") {
+    return <Navigate to="/apply-rider" replace />;
+  }
   return <Navigate to="/" replace />;
+};
+
+// Keeps pending/rejected applicants on their status page, and approved riders
+// inside the rider dashboard instead of the customer storefront/account pages.
+const CustomerGate = ({ children }) => {
+  const { user } = useSelector((state) => state.auth);
+  const applicationStatus = user?.riderApplication?.status;
+
+  if (user?.role === "rider" || applicationStatus === "approved") {
+    return <Navigate to="/rider/dashboard" replace />;
+  }
+  if (applicationStatus === "pending" || applicationStatus === "rejected") {
+    return <Navigate to="/apply-rider" replace />;
+  }
+  return children;
 };
 
 function App() {
@@ -107,7 +128,29 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
+          {/* Rider application & dashboard — outside the customer gate so
+              pending applicants and approved riders are not bounced away. */}
           <Route element={<Layout />}>
+            <Route
+              path="/rider/dashboard"
+              element={
+                <ProtectedRoute allowedRole="rider">
+                  <RiderDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/apply-rider"
+              element={
+                <ProtectedRoute>
+                  <RiderApplication />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
+
+          {/* Customer pages — blocked for pending applicants and riders. */}
+          <Route element={<CustomerGate><Layout /></CustomerGate>}>
             <Route path="/" element={<Homepage />} />
             <Route path="/profile" element={<Profile />} />
             <Route
@@ -143,22 +186,6 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Orders />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/rider/dashboard"
-              element={
-                <ProtectedRoute allowedRole="rider">
-                  <RiderDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/apply-rider"
-              element={
-                <ProtectedRoute>
-                  <RiderApplication />
                 </ProtectedRoute>
               }
             />

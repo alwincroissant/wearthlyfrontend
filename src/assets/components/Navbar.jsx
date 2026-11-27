@@ -34,6 +34,13 @@ export const Navbar = ({ currentPage }) => {
   const { cartItems } = useSelector((state) => state.cart || { cartItems: [] });
   const cartCount = cartItems?.length || 0;
 
+  const applicationStatus = user?.riderApplication?.status;
+  const restrictToRiderFlow =
+    user?.role === "rider" ||
+    applicationStatus === "approved" ||
+    applicationStatus === "pending" ||
+    applicationStatus === "rejected";
+
 
   const displayName = user
     ? `${user.firstName || ""} ${user.lastName || ""}`.trim()
@@ -167,45 +174,49 @@ export const Navbar = ({ currentPage }) => {
           </Link>
 
           {/* Navigation Links (Profile moved to user dropdown as requested) */}
-          <nav className="hidden lg:flex items-center gap-1 text-xs font-medium">
-            <Link
-              to="/"
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-                activePage === "home" ? navActive : navIdle
-              }`}
-            >
-              Home
-            </Link>
-            <Link
-              to="/shop"
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-                activePage === "shop" ? navActive : navIdle
-              }`}
-            >
-              Shop
-            </Link>
-            <Link
-              to="/orders"
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-                activePage === "orders" ? navActive : navIdle
-              }`}
-            >
-              My Orders
-            </Link>
-            <Link
-              to="/about"
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
-                activePage === "about" ? navActive : navIdle
-              }`}
-            >
-              About
-            </Link>
-          </nav>
+          {!restrictToRiderFlow && (
+            <nav className="hidden lg:flex items-center gap-1 text-xs font-medium">
+              <Link
+                to="/"
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                  activePage === "home" ? navActive : navIdle
+                }`}
+              >
+                Home
+              </Link>
+              <Link
+                to="/shop"
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                  activePage === "shop" ? navActive : navIdle
+                }`}
+              >
+                Shop
+              </Link>
+              <Link
+                to="/orders"
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                  activePage === "orders" ? navActive : navIdle
+                }`}
+              >
+                My Orders
+              </Link>
+              <Link
+                to="/about"
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                  activePage === "about" ? navActive : navIdle
+                }`}
+              >
+                About
+              </Link>
+            </nav>
+          )}
         </div>
 
         {/* Right Section: Cart Button & User Account Menu */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-          <form
+          {!restrictToRiderFlow && (
+            <>
+              <form
             onSubmit={handleSearch}
             className={`flex shrink-0 items-center w-24 max-[400px]:w-20 sm:w-40 lg:w-48 xl:w-60 h-9 rounded-full border transition-colors ${
               overDark
@@ -280,7 +291,9 @@ export const Navbar = ({ currentPage }) => {
                 {cartCount}
               </span>
             )}
-          </Link>
+              </Link>
+            </>
+          )}
 
           {/* Store Management Quick Access (Admins Only) */}
           {isAuthenticated && user?.role === "admin" && (
@@ -510,48 +523,6 @@ export const Navbar = ({ currentPage }) => {
                       );
                     })}
 
-                    {user?.role === "customer" && (
-                      <>
-                        <div className="my-1.5 border-t border-zinc-100" />
-                        <Link
-                          to="/apply-rider"
-                          onClick={() => setIsDropdownOpen(false)}
-                          className="group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-zinc-700 transition-colors cursor-pointer hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700"
-                        >
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100 group-hover:bg-emerald-100/80">
-                            <svg
-                              className="h-3.5 w-3.5"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                            >
-                              <rect x="1" y="5" width="15" height="12" rx="1" />
-                              <path d="M16 8h4l3 3v5h-7z" />
-                              <circle cx="5.5" cy="18" r="2" />
-                              <circle cx="18.5" cy="18" r="2" />
-                            </svg>
-                          </span>
-                          <span className="flex-1">Apply as rider</span>
-                          <svg
-                            className="h-4 w-4 shrink-0 text-emerald-600/70 group-hover:text-emerald-700"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <polyline points="9 18 15 12 9 6" />
-                          </svg>
-                        </Link>
-                      </>
-                    )}
-
                     {user?.role === "admin" && (
                       <>
                         <div className="my-1.5 border-t border-zinc-100" />
@@ -752,22 +723,6 @@ export const Navbar = ({ currentPage }) => {
         >
           My Orders
         </Link>
-        {isAuthenticated && user?.role === "customer" && (
-          <Link
-            to="/apply-rider"
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${
-              activePage === "apply-rider"
-                ? overDark
-                  ? "bg-white/20 text-white font-semibold"
-                  : "bg-white text-zinc-900 font-semibold shadow-xs"
-                : overDark
-                ? "text-white/70"
-                : "text-zinc-600 hover:text-zinc-900"
-            }`}
-          >
-            Apply as rider
-          </Link>
-        )}
         {isAuthenticated && user?.role === "rider" && (
           <Link
             to="/rider/dashboard"

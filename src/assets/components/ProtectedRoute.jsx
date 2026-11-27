@@ -156,6 +156,14 @@ const ProtectedRoute = ({ children, isAdmin = false, allowedRole }) => {
     );
   }
 
+  // A pending/rejected applicant should finish the application flow first.
+  if (requiredRole === "rider" && user?.role !== "rider") {
+    const status = user?.riderApplication?.status;
+    if (status === "pending" || status === "rejected") {
+      return <Navigate to="/apply-rider" replace />;
+    }
+  }
+
   // Logged in but wrong role → show 403 page
   // Reference: itcp318-s3a-2026/frontend/src/Components/Route/ProtectedRoute.jsx line 20-22
   if (requiredRole && user?.role !== requiredRole) {

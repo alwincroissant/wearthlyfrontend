@@ -131,9 +131,6 @@ export const RiderApplication = () => {
               Deliver customer orders and earn per completed trip.
             </p>
           </div>
-          <Link to="/profile" className="shrink-0 text-xs text-emerald-700 hover:underline">
-            Back to account
-          </Link>
         </div>
 
         <section className="rounded-xl border border-zinc-200 bg-white p-5">

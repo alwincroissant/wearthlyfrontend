@@ -174,11 +174,19 @@ export const getMyRiderApplication = () => async (dispatch, getState) => {
       },
     });
 
-    // Sync an admin-approved role without calling loadUser(), which would
-    // flip auth.loading back on and show ProtectedRoute's spinner.
-    const currentRole = getState().auth.user?.role;
-    if (data.role && data.role !== currentRole) {
-      dispatch({ type: UPDATE_PROFILE_SUCCESS, payload: { role: data.role } });
+    // Sync role/application status into auth without calling loadUser(), which
+    // would flip auth.loading back on and show ProtectedRoute's spinner.
+    const currentUser = getState().auth.user;
+    const sync = {};
+    if (data.role && data.role !== currentUser?.role) sync.role = data.role;
+    if (
+      data.application &&
+      JSON.stringify(data.application) !== JSON.stringify(currentUser?.riderApplication || {})
+    ) {
+      sync.riderApplication = data.application;
+    }
+    if (Object.keys(sync).length) {
+      dispatch({ type: UPDATE_PROFILE_SUCCESS, payload: sync });
     }
 
     return { success: true, ...data };
@@ -202,7 +210,14 @@ export const applyForRider = ({ contactNumber, statement, file }) => async (disp
     });
     dispatch({
       type: RIDER_APPLICATION_SUCCESS,
-      payload: { application: data.application || {}, role: "customer" },
+      payload: { application: data.application || {}, role: data.role || "customer" },
+    });
+    dispatch({
+      type: UPDATE_PROFILE_SUCCESS,
+      payload: {
+        riderApplication: data.application || {},
+        ...(data.role ? { role: data.role } : {}),
+      },
     });
     return { success: true, application: data.application, message: data.message };
   } catch (error) {
