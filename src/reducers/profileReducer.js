@@ -1,4 +1,7 @@
 import {
+  CHANGE_PASSWORD_FAIL,
+  CHANGE_PASSWORD_REQUEST,
+  CHANGE_PASSWORD_SUCCESS,
   GET_PROFILE_REQUEST,
   GET_PROFILE_SUCCESS,
   GET_PROFILE_FAIL,
@@ -26,6 +29,7 @@ import { LOGIN_REQUEST, LOGOUT_SUCCESS } from "../constants/userConstants";
 const initialProfileState = {
   loading: false,
   updating: false,
+  passwordUpdating: false,
   addressesLoading: false,
   addressesUpdating: false,
   profile: null,
@@ -82,6 +86,27 @@ export const profileReducer = (state = initialProfileState, action) => {
       return {
         ...state,
         updating: false,
+        error: action.payload,
+      };
+
+    case CHANGE_PASSWORD_REQUEST:
+      return {
+        ...state,
+        passwordUpdating: true,
+        error: null,
+      };
+
+    case CHANGE_PASSWORD_SUCCESS:
+      return {
+        ...state,
+        passwordUpdating: false,
+        error: null,
+      };
+
+    case CHANGE_PASSWORD_FAIL:
+      return {
+        ...state,
+        passwordUpdating: false,
         error: action.payload,
       };
 

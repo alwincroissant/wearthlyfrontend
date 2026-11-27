@@ -129,7 +129,7 @@ export const Navbar = ({ currentPage }) => {
 
   const handleNavClick = (subTab) => {
     setIsDropdownOpen(false);
-    navigate(`${profileBase}/${subTab}`);
+    navigate(user?.role === "rider" ? profileBase : `${profileBase}/${subTab}`);
   };
 
   const handleLogout = async () => {

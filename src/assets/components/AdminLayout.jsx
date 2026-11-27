@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Outlet, Link, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../../actions/userActions";
 import { getProfilePictureUrl } from "../../utils/profilePicture";
 
 export const AdminLayout = ({
@@ -18,18 +19,30 @@ export const AdminLayout = ({
   notificationsTitle = "Store Alerts",
   notificationsSubtitle = "Mailtrap & In-App Log",
   headerLink = { to: "/", label: "Storefront" },
+  defaultTab = "dashboard",
 }) => {
   const { user } = useSelector((state) => state.auth);
   const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+
+  const handleLogout = async () => {
+    await dispatch(logout());
+    navigate("/login", { replace: true });
+  };
 
   const pathTab = location.pathname.startsWith(`${basePath}/`)
     ? location.pathname.slice(basePath.length + 1).split("/")[0]
     : "";
   const viewParam = new URLSearchParams(location.search).get("view");
-  const activeTab = propActiveTab || viewParam || pathTab || "dashboard";
+  const activeTab =
+    propActiveTab ||
+    viewParam ||
+    (pathTab === "dashboard" ? defaultTab : pathTab) ||
+    defaultTab;
 
   const navItems = navItemsProp || [
     {
@@ -514,6 +527,27 @@ export const AdminLayout = ({
               <span>{headerLink.label}</span>
               <span className="text-zinc-400">&rarr;</span>
             </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-medium transition-colors cursor-pointer"
+              title="Log out"
+            >
+              <svg
+                className="w-3.5 h-3.5 text-zinc-500"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              <span className="hidden sm:inline">Log out</span>
+            </button>
           </div>
         </header>
 

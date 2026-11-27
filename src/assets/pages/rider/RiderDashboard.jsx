@@ -55,7 +55,6 @@ const itemSummary = (items = []) =>
     : "No items listed";
 
 const filters = [
-  ["dashboard", "All"],
   ["processing", "To pick up"],
   ["shipped", "On the way"],
   ["completed", "Delivered"],
@@ -70,11 +69,9 @@ export const RiderDashboard = () => {
   const queryFilter = searchParams.get("view");
   const activeFilter = filters.some(([value]) => value === queryFilter)
     ? queryFilter
-    : "dashboard";
+    : "processing";
   const setActiveFilter = (value) =>
-    setSearchParams(value === "dashboard" ? {} : { view: value }, {
-      replace: true,
-    });
+    setSearchParams({ view: value }, { replace: true });
 
   const [files, setFiles] = useState({});
   const [previews, setPreviews] = useState({});
@@ -100,10 +97,7 @@ export const RiderDashboard = () => {
   );
 
   const filteredOrders = useMemo(
-    () =>
-      activeFilter === "dashboard"
-        ? orders
-        : orders.filter((order) => order.orderStatus === activeFilter),
+    () => orders.filter((order) => order.orderStatus === activeFilter),
     [activeFilter, orders],
   );
 

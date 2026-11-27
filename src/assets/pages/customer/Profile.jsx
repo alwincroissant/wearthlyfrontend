@@ -21,12 +21,7 @@ import {
 } from "../../../actions/profileActions";
 import { PhilippineAddressSelector } from "../../components/PhilippineAddressSelector";
 
-export const Profile = ({
-  activeTab = "all",
-  basePath = "/profile",
-  title = "Customer Profile",
-  embedded = false,
-}) => {
+export const Profile = ({ activeTab = "all" }) => {
   const { user, isAuthenticated, loading } = useSelector((state) => state.auth);
   const {
     profile,
@@ -215,17 +210,13 @@ export const Profile = ({
     );
   }
   return (
-    <div
-      className={`${
-        embedded ? "" : "min-h-screen "
-      }bg-white text-zinc-900 antialiased flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900`}
-    >
+    <div className="min-h-screen bg-white text-zinc-900 antialiased flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900">
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-zinc-900">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
-              {title}
+              Customer Profile
             </h1>
             <p className="text-xs text-zinc-500 mt-1 max-w-xl">
               Manage your personal credentials and registered delivery destinations.
@@ -236,7 +227,7 @@ export const Profile = ({
             {/* Sub-tab Switcher: Profile vs Address */}
             <div className="flex items-center gap-1 border border-zinc-200 p-0.5 rounded-lg bg-zinc-50 text-xs font-medium max-w-full overflow-x-auto">
               <Link
-                to={basePath}
+                to="/profile"
                 className={`px-3 py-1.5 rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   currentTab === "all"
                     ? "bg-white text-zinc-900 font-semibold shadow-2xs"
@@ -246,7 +237,7 @@ export const Profile = ({
                 All
               </Link>
               <Link
-                to={`${basePath}/personal-info`}
+                to="/profile/personal-info"
                 className={`px-3 py-1.5 rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   currentTab === "profile"
                     ? "bg-white text-zinc-900 font-semibold shadow-2xs"
@@ -256,7 +247,7 @@ export const Profile = ({
                 Personal Profile
               </Link>
               <Link
-                to={`${basePath}/address`}
+                to="/profile/address"
                 className={`px-3 py-1.5 rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   currentTab === "address"
                     ? "bg-white text-zinc-900 font-semibold shadow-2xs"

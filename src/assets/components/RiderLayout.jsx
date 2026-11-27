@@ -2,15 +2,6 @@ import { AdminLayout } from "./AdminLayout";
 
 const iconClass = "w-4 h-4 shrink-0";
 
-const gridIcon = (
-  <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="3" y="3" width="7" height="7" />
-    <rect x="14" y="3" width="7" height="7" />
-    <rect x="14" y="14" width="7" height="7" />
-    <rect x="3" y="14" width="7" height="7" />
-  </svg>
-);
-
 const packageIcon = (
   <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -42,16 +33,7 @@ const userIcon = (
   </svg>
 );
 
-const clipboardIcon = (
-  <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-    <rect x="8" y="2" width="8" height="4" rx="1" />
-    <path d="M9 14l2 2 4-4" />
-  </svg>
-);
-
 const navItems = [
-  { id: "dashboard", group: "Deliveries", label: "All deliveries", to: "/rider/dashboard", icon: gridIcon },
   {
     id: "processing",
     group: "Deliveries",
@@ -74,13 +56,6 @@ const navItems = [
     icon: checkIcon,
   },
   { id: "profile", group: "Account", label: "Personal profile", to: "/rider/profile", icon: userIcon },
-  {
-    id: "application",
-    group: "Account",
-    label: "Application status",
-    to: "/apply-rider",
-    icon: clipboardIcon,
-  },
 ];
 
 export const RiderLayout = () => (
@@ -89,14 +64,15 @@ export const RiderLayout = () => (
     brandLabel="Rider Operations"
     storeLabel="Wearthly Rider"
     navItems={navItems}
+    defaultTab="processing"
     notifications={[]}
     notificationsTitle="Rider Alerts"
     notificationsSubtitle="Delivery updates"
-    headerLink={{ to: "/apply-rider", label: "Application" }}
+    headerLink={{ to: "/rider/profile", label: "Profile" }}
     footerLink={{
-      to: "/apply-rider",
-      label: "Application status",
-      title: "View your rider application",
+      to: "/rider/profile",
+      label: "Personal profile",
+      title: "Edit your personal details",
     }}
   />
 );

@@ -6,6 +6,9 @@ import {
   DELETE_ADDRESS_FAIL,
   DELETE_ADDRESS_REQUEST,
   DELETE_ADDRESS_SUCCESS,
+  CHANGE_PASSWORD_FAIL,
+  CHANGE_PASSWORD_REQUEST,
+  CHANGE_PASSWORD_SUCCESS,
   GET_ADDRESSES_FAIL,
   GET_ADDRESSES_REQUEST,
   GET_ADDRESSES_SUCCESS,
@@ -53,6 +56,23 @@ export const updateProfile = (profileData) => async (dispatch) => {
   } catch (error) {
     dispatch({ type: UPDATE_PROFILE_FAIL, payload: getErrorMessage(error) });
     return false;
+  }
+};
+
+export const changePassword = ({ currentPassword, newPassword }) => async (dispatch) => {
+  try {
+    dispatch({ type: CHANGE_PASSWORD_REQUEST });
+    const { data } = await axios.put(
+      `${api}/profile/password`,
+      { currentPassword, newPassword },
+      config,
+    );
+    dispatch({ type: CHANGE_PASSWORD_SUCCESS, payload: data.message });
+    return { success: true, message: data.message };
+  } catch (error) {
+    const message = getErrorMessage(error);
+    dispatch({ type: CHANGE_PASSWORD_FAIL, payload: message });
+    return { success: false, message };
   }
 };
 

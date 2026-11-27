@@ -33,6 +33,7 @@ import { AdminStoreSettings } from "./assets/pages/admin/AdminStoreSettings";
 import { AdminCustomers } from "./assets/pages/admin/AdminCustomers";
 import ProtectedRoute from "./assets/components/ProtectedRoute";
 import { RiderDashboard } from "./assets/pages/rider/RiderDashboard";
+import { RiderProfile } from "./assets/pages/rider/RiderProfile";
 import { RiderApplication } from "./assets/pages/rider/RiderApplication";
 import { LOGOUT_SUCCESS } from "./constants/userConstants";
 
@@ -151,39 +152,7 @@ function App() {
               element={<Navigate to="/rider/dashboard" replace />}
             />
             <Route path="/rider/dashboard" element={<RiderDashboard />} />
-            <Route
-              path="/rider/profile"
-              element={
-                <Profile
-                  activeTab="all"
-                  basePath="/rider/profile"
-                  title="Rider Profile"
-                  embedded
-                />
-              }
-            />
-            <Route
-              path="/rider/profile/personal-info"
-              element={
-                <Profile
-                  activeTab="profile"
-                  basePath="/rider/profile"
-                  title="Rider Profile"
-                  embedded
-                />
-              }
-            />
-            <Route
-              path="/rider/profile/address"
-              element={
-                <Profile
-                  activeTab="address"
-                  basePath="/rider/profile"
-                  title="Rider Profile"
-                  embedded
-                />
-              }
-            />
+            <Route path="/rider/profile" element={<RiderProfile />} />
           </Route>
 
           {/* Customer pages — blocked for pending applicants and riders. */}
