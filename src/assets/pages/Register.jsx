@@ -14,6 +14,7 @@ export const Register = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [submitError, setSubmitError] = useState("");
+  const [applyAsRider, setApplyAsRider] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [visiblePasswords, setVisiblePasswords] = useState({
     password: false,
@@ -39,7 +40,7 @@ export const Register = () => {
       });
       dispatch({ type: LOGIN_SUCCESS, payload: { ...response.user, address: response.address } });
       toast.success("Account created successfully.");
-      navigate("/");
+      navigate(applyAsRider ? "/apply-rider" : "/");
     } catch (error) {
       setSubmitError(error?.response?.data?.message || "Unable to create your account.");
     } finally {
@@ -146,6 +147,21 @@ export const Register = () => {
                 </p>
               )}
             </div>
+            <label className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50/60 p-3 text-xs text-zinc-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={applyAsRider}
+                onChange={(event) => setApplyAsRider(event.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
+              />
+              <span>
+                <span className="font-semibold text-emerald-900">Apply as a rider</span>
+                <span className="block mt-0.5 text-zinc-600">
+                  After signing up, upload a verification photo for admin review. Your account
+                  stays a customer until approved.
+                </span>
+              </span>
+            </label>
             <button type="submit" disabled={isSubmitting} className="w-full h-10 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-60">
               {isSubmitting ? "Creating account..." : "Create account"}
             </button>

@@ -24,18 +24,24 @@ import { AdminLayout } from "./assets/components/AdminLayout";
 import { AdminDashboard } from "./assets/pages/admin/AdminDashboard";
 import { AdminInventory } from "./assets/pages/admin/AdminInventory";
 import { AdminOrders } from "./assets/pages/admin/AdminOrders";
+import { AdminDispatch } from "./assets/pages/admin/AdminDispatch";
+import { AdminRiderApplications } from "./assets/pages/admin/AdminRiderApplications";
 import { AdminProducts } from "./assets/pages/admin/AdminProducts";
 import { AdminReviews } from "./assets/pages/admin/AdminReviews";
 import { AdminStoreSettings } from "./assets/pages/admin/AdminStoreSettings";
 import { AdminCustomers } from "./assets/pages/admin/AdminCustomers";
 import ProtectedRoute from "./assets/components/ProtectedRoute";
+import { RiderDashboard } from "./assets/pages/rider/RiderDashboard";
+import { RiderApplication } from "./assets/pages/rider/RiderApplication";
 import { LOGOUT_SUCCESS } from "./constants/userConstants";
 
 let deactivationHandlingPromise = null;
 
 const DashboardRedirect = () => {
   const { user } = useSelector((state) => state.auth);
-  return <Navigate to={user?.role === "admin" ? "/admin/dashboard" : "/"} replace />;
+  if (user?.role === "admin") return <Navigate to="/admin/dashboard" replace />;
+  if (user?.role === "rider") return <Navigate to="/rider/dashboard" replace />;
+  return <Navigate to="/" replace />;
 };
 
 function App() {
@@ -140,6 +146,22 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/rider/dashboard"
+              element={
+                <ProtectedRoute allowedRole="rider">
+                  <RiderDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/apply-rider"
+              element={
+                <ProtectedRoute>
+                  <RiderApplication />
+                </ProtectedRoute>
+              }
+            />
             {/* Compatibility aliases matching reference repo routes */}
             <Route path="/shipping" element={<Navigate to="/checkout/shipping" replace />} />
             <Route path="/confirm" element={<Navigate to="/checkout/confirm" replace />} />
@@ -159,6 +181,11 @@ function App() {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/inventory" element={<AdminInventory />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
+            <Route path="/admin/dispatch" element={<AdminDispatch />} />
+            <Route
+              path="/admin/rider-applications"
+              element={<AdminRiderApplications />}
+            />
             <Route path="/admin/products" element={<AdminProducts />} />
             <Route path="/admin/reviews" element={<AdminReviews />} />
             <Route path="/admin/customers" element={<AdminCustomers />} />

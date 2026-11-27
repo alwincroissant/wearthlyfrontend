@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getAdminOrders, updateOrderStatus } from "../../../actions/orderActions";
 
@@ -63,11 +64,19 @@ export const AdminOrders = () => {
 
   return (
     <div className="p-4 sm:p-6 space-y-5">
-      <div>
-        <h1 className="text-xl font-bold">Orders</h1>
-        <p className="text-xs text-zinc-500 mt-1">
-          Review customer information and submit fulfillment updates.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Orders</h1>
+          <p className="text-xs text-zinc-500 mt-1">
+            Review customer information and submit fulfillment updates.
+          </p>
+        </div>
+        <Link
+          to="/admin/dispatch"
+          className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
+        >
+          Dispatch & Riders
+        </Link>
       </div>
 
       {(error || actionError) && (

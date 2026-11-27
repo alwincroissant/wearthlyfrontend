@@ -56,6 +56,43 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
       ),
     },
     {
+      id: "dispatch",
+      group: "Operations",
+      label: "Dispatch & Riders",
+      icon: (
+        <svg
+          className="w-4 h-4 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <rect x="1" y="5" width="15" height="12" rx="1" />
+          <path d="M16 8h4l3 3v5h-7z" />
+          <circle cx="5.5" cy="18" r="2" />
+          <circle cx="18.5" cy="18" r="2" />
+        </svg>
+      ),
+    },
+    {
+      id: "rider-applications",
+      group: "Operations",
+      label: "Rider Applications",
+      icon: (
+        <svg
+          className="w-4 h-4 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M19 8l2 2 4-4" />
+        </svg>
+      ),
+    },
+    {
       id: "products",
       group: "Catalog",
       label: "Product Catalog",

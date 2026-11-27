@@ -25,6 +25,16 @@ import {
   adminOrdersReducer,
   updateOrderStatusReducer,
 } from "./reducers/orderReducers";
+import {
+  riderOrdersReducer,
+  ridersReducer,
+  riderUploadReducer,
+  assignRiderReducer,
+  proofReviewReducer,
+  riderApplicationReducer,
+  riderApplicationsReducer,
+  riderApplicationReviewReducer,
+} from "./reducers/riderReducers";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -51,6 +61,16 @@ const rootReducer = combineReducers({
   // Admin order management
   adminOrders: adminOrdersReducer,
   updateOrderStatus: updateOrderStatusReducer,
+  // Rider dashboard & dispatch
+  riderOrders: riderOrdersReducer,
+  riders: ridersReducer,
+  riderUpload: riderUploadReducer,
+  assignRider: assignRiderReducer,
+  proofReview: proofReviewReducer,
+  // Rider applications
+  riderApplication: riderApplicationReducer,
+  riderApplications: riderApplicationsReducer,
+  riderApplicationReview: riderApplicationReviewReducer,
 });
 
 const store = createStore(rootReducer, applyMiddleware(thunk));

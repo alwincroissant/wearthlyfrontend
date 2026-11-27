@@ -22,6 +22,8 @@ export const Navbar = ({ currentPage }) => {
       ? "shop"
       : location.pathname.startsWith("/orders")
       ? "orders"
+      : location.pathname.startsWith("/rider")
+      ? "rider"
       : location.pathname.startsWith("/cart")
       ? "cart"
       : location.pathname.startsWith("/about")
@@ -298,6 +300,24 @@ export const Navbar = ({ currentPage }) => {
             </Link>
           )}
 
+          {/* Rider Dashboard Quick Access (Riders Only) */}
+          {isAuthenticated && user?.role === "rider" && (
+            <Link
+              to="/rider/dashboard"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer border ${
+                currentPage === "rider" || activePage === "rider" ? chipActive : chipIdle
+              }`}
+              title="Rider Dashboard"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  overDark ? "bg-emerald-400" : "bg-emerald-600"
+                }`}
+              />
+              <span>Rider Dashboard</span>
+            </Link>
+          )}
+
           {isAuthenticated && user ? (
             /* User Account Menu with Avatar, Name & Separated Dropdown */
             <div className="relative" ref={dropdownRef}>
@@ -354,7 +374,11 @@ export const Navbar = ({ currentPage }) => {
                       overDark ? "text-emerald-400" : "text-emerald-700"
                     }`}
                   >
-                    {user.role === "admin" ? "Administrator" : "Customer"}
+                    {user.role === "admin"
+                      ? "Administrator"
+                      : user.role === "rider"
+                      ? "Rider"
+                      : "Customer"}
                   </span>
                 </div>
 
@@ -410,6 +434,11 @@ export const Navbar = ({ currentPage }) => {
                       {user.role === "admin" && (
                         <span className="shrink-0 rounded border border-emerald-200 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                           Admin
+                        </span>
+                      )}
+                      {user.role === "rider" && (
+                        <span className="shrink-0 rounded border border-emerald-200 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          Rider
                         </span>
                       )}
                     </div>
@@ -481,6 +510,48 @@ export const Navbar = ({ currentPage }) => {
                       );
                     })}
 
+                    {user?.role === "customer" && (
+                      <>
+                        <div className="my-1.5 border-t border-zinc-100" />
+                        <Link
+                          to="/apply-rider"
+                          onClick={() => setIsDropdownOpen(false)}
+                          className="group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-zinc-700 transition-colors cursor-pointer hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700"
+                        >
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100 group-hover:bg-emerald-100/80">
+                            <svg
+                              className="h-3.5 w-3.5"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect x="1" y="5" width="15" height="12" rx="1" />
+                              <path d="M16 8h4l3 3v5h-7z" />
+                              <circle cx="5.5" cy="18" r="2" />
+                              <circle cx="18.5" cy="18" r="2" />
+                            </svg>
+                          </span>
+                          <span className="flex-1">Apply as rider</span>
+                          <svg
+                            className="h-4 w-4 shrink-0 text-emerald-600/70 group-hover:text-emerald-700"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </Link>
+                      </>
+                    )}
+
                     {user?.role === "admin" && (
                       <>
                         <div className="my-1.5 border-t border-zinc-100" />
@@ -515,6 +586,44 @@ export const Navbar = ({ currentPage }) => {
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </Link>
+                      </>
+                    )}
+
+                    {user?.role === "rider" && (
+                      <>
+                        <div className="my-1.5 border-t border-zinc-100" />
+                        <Link
+                          to="/rider/dashboard"
+                          onClick={() => setIsDropdownOpen(false)}
+                          className="group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-zinc-700 transition-colors cursor-pointer hover:bg-emerald-50 hover:text-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-700"
+                        >
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-emerald-700 text-white ring-1 ring-inset ring-emerald-800/20">
+                            <svg
+                              className="h-3.5 w-3.5"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              aria-hidden="true"
+                            >
+                              <rect x="1" y="5" width="15" height="12" rx="1" />
+                              <path d="M16 8h4l3 3v5h-7z" />
+                              <circle cx="5.5" cy="18" r="2" />
+                              <circle cx="18.5" cy="18" r="2" />
+                            </svg>
+                          </span>
+                          <span className="flex-1">Rider dashboard</span>
+                          <svg
+                            className="h-4 w-4 shrink-0 text-emerald-600/70 group-hover:text-emerald-700"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
                             aria-hidden="true"
                           >
                             <polyline points="9 18 15 12 9 6" />
@@ -643,6 +752,38 @@ export const Navbar = ({ currentPage }) => {
         >
           My Orders
         </Link>
+        {isAuthenticated && user?.role === "customer" && (
+          <Link
+            to="/apply-rider"
+            className={`px-2.5 py-1 rounded whitespace-nowrap ${
+              activePage === "apply-rider"
+                ? overDark
+                  ? "bg-white/20 text-white font-semibold"
+                  : "bg-white text-zinc-900 font-semibold shadow-xs"
+                : overDark
+                ? "text-white/70"
+                : "text-zinc-600 hover:text-zinc-900"
+            }`}
+          >
+            Apply as rider
+          </Link>
+        )}
+        {isAuthenticated && user?.role === "rider" && (
+          <Link
+            to="/rider/dashboard"
+            className={`px-2.5 py-1 rounded whitespace-nowrap ${
+              activePage === "rider"
+                ? overDark
+                  ? "bg-white/20 text-white font-semibold"
+                  : "bg-white text-zinc-900 font-semibold shadow-xs"
+                : overDark
+                ? "text-white/70"
+                : "text-zinc-600"
+            }`}
+          >
+            Rider
+          </Link>
+        )}
         <Link
           to="/about"
           className={`px-2.5 py-1 rounded whitespace-nowrap ${

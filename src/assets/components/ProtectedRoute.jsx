@@ -48,7 +48,7 @@ const Spinner = () => (
   </div>
 );
 
-const AccessDenied = () => (
+const AccessDenied = ({ roleLabel = "Administrator" }) => (
   <div className="min-h-screen bg-zinc-50/60 text-zinc-900 flex flex-col justify-center items-center px-4 py-8 antialiased selection:bg-emerald-100 selection:text-emerald-900">
     <div className="w-full max-w-sm">
       {/* Brand Header — matches Login.jsx */}
@@ -93,11 +93,11 @@ const AccessDenied = () => (
         {/* Message */}
         <div className="space-y-1">
           <h1 className="text-xl font-semibold text-zinc-900 tracking-tight">
-            Admin area restricted
+            {roleLabel} area restricted
           </h1>
           <p className="text-xs text-zinc-500 leading-relaxed">
-            This section is reserved for dealership administrators. Your
-            account does not have the required permissions.
+            This section is reserved for Wearthly {roleLabel.toLowerCase()} accounts.
+            Your account does not have the required permissions.
           </p>
         </div>
 
@@ -138,9 +138,10 @@ const AccessDenied = () => (
   </div>
 );
 
-const ProtectedRoute = ({ children, isAdmin = false }) => {
+const ProtectedRoute = ({ children, isAdmin = false, allowedRole }) => {
   const location = useLocation();
   const { isAuthenticated, loading, user } = useSelector((state) => state.auth);
+  const requiredRole = allowedRole || (isAdmin ? "admin" : null);
 
   // Still verifying session from cookie — don't redirect prematurely
   if (loading) return <Spinner />;
@@ -157,7 +158,9 @@ const ProtectedRoute = ({ children, isAdmin = false }) => {
 
   // Logged in but wrong role → show 403 page
   // Reference: itcp318-s3a-2026/frontend/src/Components/Route/ProtectedRoute.jsx line 20-22
-  if (isAdmin && user?.role !== "admin") return <AccessDenied />;
+  if (requiredRole && user?.role !== requiredRole) {
+    return <AccessDenied roleLabel={requiredRole === "rider" ? "Rider" : "Administrator"} />;
+  }
 
   return children;
 };

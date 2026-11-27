@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { DataGrid } from "@mui/x-data-grid";
 import { useForm } from "react-hook-form";
@@ -52,7 +53,7 @@ const buildCustomerSchema = (isEditing) =>
           .min(8, "Password must be at least 8 characters"),
     role: yup
       .string()
-      .oneOf(["customer", "admin"], "Select a valid role")
+      .oneOf(["customer", "admin", "rider"], "Select a valid role")
       .required(),
   });
 
@@ -60,18 +61,30 @@ const getErrorMessage = (error) =>
   error?.response?.data?.message || error?.message || "Something went wrong";
 
 export const AdminCustomers = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user: currentUser } = useSelector((state) => state.auth);
+
+  // The Dispatch page links here with ?role=rider so the create modal opens
+  // with the rider role already selected.
+  const createRiderFromQuery = searchParams.get("role") === "rider";
+
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(createRiderFromQuery);
   const [editingCustomer, setEditingCustomer] = useState(null);
 
   const customerSchema = useMemo(
     () => buildCustomerSchema(Boolean(editingCustomer)),
     [editingCustomer],
+  );
+
+  const formDefaultValues = useMemo(
+    () => ({ ...emptyForm, role: createRiderFromQuery ? "rider" : "customer" }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
 
   const {
@@ -81,8 +94,17 @@ export const AdminCustomers = () => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(customerSchema),
-    defaultValues: emptyForm,
+    defaultValues: formDefaultValues,
   });
+
+  // Remove the query flag after the modal has been initialized from it.
+  useEffect(() => {
+    if (!createRiderFromQuery) return;
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("role");
+    setSearchParams(nextParams, { replace: true });
+  }, [createRiderFromQuery, searchParams, setSearchParams]);
 
   const loadCustomers = useCallback(async () => {
     setLoading(true);
@@ -271,10 +293,12 @@ export const AdminCustomers = () => {
             className={`admin-table-badge text-[11px] font-semibold ${
               params.row.role === "admin"
                 ? "border border-amber-200 bg-amber-50 text-amber-700"
+                : params.row.role === "rider"
+                ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
                 : "border border-zinc-200 bg-zinc-100 text-zinc-600"
             }`}
           >
-            {params.row.role === "admin" ? "Admin" : "Customer"}
+            {params.row.role === "admin" ? "Admin" : params.row.role === "rider" ? "Rider" : "Customer"}
           </span>
         ),
       },
@@ -469,6 +493,7 @@ export const AdminCustomers = () => {
                 >
                   <option value="customer">Customer</option>
                   <option value="admin">Admin</option>
+                  <option value="rider">Rider</option>
                 </select>
                 {errors.role && (
                   <p className="text-[11px] text-red-600">{errors.role.message}</p>
