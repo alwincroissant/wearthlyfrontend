@@ -16,6 +16,7 @@ import { ConfirmOrder } from "./assets/pages/customer/ConfirmOrder";
 import { About } from "./assets/pages/customer/About";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Layout } from "./assets/components/Layout";
+import { RiderLayout } from "./assets/components/RiderLayout";
 import { ScrollToTop } from "./assets/components/ScrollToTop";
 import "./App.css";
 import { ToastContainer } from "react-toastify";
@@ -128,23 +129,59 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
-          {/* Rider application & dashboard — outside the customer gate so
-              pending applicants and approved riders are not bounced away. */}
-          <Route element={<Layout />}>
+          {/* Rider application stays standalone; the rider workspace uses the
+              same admin-style shell and menu. */}
+          <Route
+            path="/apply-rider"
+            element={
+              <ProtectedRoute>
+                <RiderApplication />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            element={
+              <ProtectedRoute allowedRole="rider">
+                <RiderLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route
-              path="/rider/dashboard"
+              path="/rider"
+              element={<Navigate to="/rider/dashboard" replace />}
+            />
+            <Route path="/rider/dashboard" element={<RiderDashboard />} />
+            <Route
+              path="/rider/profile"
               element={
-                <ProtectedRoute allowedRole="rider">
-                  <RiderDashboard />
-                </ProtectedRoute>
+                <Profile
+                  activeTab="all"
+                  basePath="/rider/profile"
+                  title="Rider Profile"
+                  embedded
+                />
               }
             />
             <Route
-              path="/apply-rider"
+              path="/rider/profile/personal-info"
               element={
-                <ProtectedRoute>
-                  <RiderApplication />
-                </ProtectedRoute>
+                <Profile
+                  activeTab="profile"
+                  basePath="/rider/profile"
+                  title="Rider Profile"
+                  embedded
+                />
+              }
+            />
+            <Route
+              path="/rider/profile/address"
+              element={
+                <Profile
+                  activeTab="address"
+                  basePath="/rider/profile"
+                  title="Rider Profile"
+                  embedded
+                />
               }
             />
           </Route>

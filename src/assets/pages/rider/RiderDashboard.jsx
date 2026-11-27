@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
@@ -53,12 +54,28 @@ const itemSummary = (items = []) =>
         .join(", ")}`
     : "No items listed";
 
+const filters = [
+  ["dashboard", "All"],
+  ["processing", "To pick up"],
+  ["shipped", "On the way"],
+  ["completed", "Delivered"],
+];
+
 export const RiderDashboard = () => {
   const dispatch = useDispatch();
   const { orders = [], loading, error } = useSelector((state) => state.riderOrders);
   const { loading: uploading } = useSelector((state) => state.riderUpload);
 
-  const [activeFilter, setActiveFilter] = useState("processing");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryFilter = searchParams.get("view");
+  const activeFilter = filters.some(([value]) => value === queryFilter)
+    ? queryFilter
+    : "dashboard";
+  const setActiveFilter = (value) =>
+    setSearchParams(value === "dashboard" ? {} : { view: value }, {
+      replace: true,
+    });
+
   const [files, setFiles] = useState({});
   const [previews, setPreviews] = useState({});
   const [viewImage, setViewImage] = useState(null);
@@ -82,15 +99,11 @@ export const RiderDashboard = () => {
     [],
   );
 
-  const filters = [
-    ["processing", "To pick up"],
-    ["shipped", "On the way"],
-    ["completed", "Delivered"],
-    ["all", "All"],
-  ];
-
   const filteredOrders = useMemo(
-    () => (activeFilter === "all" ? orders : orders.filter((order) => order.orderStatus === activeFilter)),
+    () =>
+      activeFilter === "dashboard"
+        ? orders
+        : orders.filter((order) => order.orderStatus === activeFilter),
     [activeFilter, orders],
   );
 
@@ -171,35 +184,80 @@ export const RiderDashboard = () => {
     ) : null;
 
   return (
-    <div className="min-h-screen bg-zinc-50 py-6 px-3 sm:px-6">
-      <main className="mx-auto max-w-4xl space-y-5">
+    <div className="space-y-8 pb-12">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">Wearthly rider</p>
-          <h1 className="mt-1 text-2xl font-bold text-zinc-900">My deliveries</h1>
-          <p className="mt-1 text-xs text-zinc-500">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 text-balance">
+            My deliveries
+          </h1>
+          <p className="text-xs text-zinc-500 mt-1">
             Upload pickup evidence, then confirm delivery with a final photo.
           </p>
         </div>
 
-        {error && (
-          <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
-        )}
+        <button
+          type="button"
+          onClick={() => dispatch(getRiderOrders())}
+          className="inline-flex items-center gap-1.5 !h-8 px-3 rounded border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+          title="Refresh assigned orders"
+        >
+          <svg
+            className="w-3.5 h-3.5 text-zinc-500"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Refresh
+        </button>
+      </div>
 
-        <div className="flex gap-2 overflow-x-auto border-b border-zinc-200">
-          {filters.map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setActiveFilter(value)}
-              className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
-                activeFilter === value
-                  ? "border-emerald-600 text-emerald-700"
-                  : "border-transparent text-zinc-500 hover:text-zinc-900"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+      {error && (
+        <div className="border border-red-200 bg-red-50 text-red-700 text-xs p-3 rounded flex items-center justify-between">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => dispatch(getRiderOrders())}
+            className="underline font-semibold cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div className="flex gap-2 overflow-x-auto border-b border-zinc-200">
+        {filters.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setActiveFilter(value)}
+            className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
+              activeFilter === value
+                ? "border-emerald-600 text-emerald-700"
+                : "border-transparent text-zinc-500 hover:text-zinc-900"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <section className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-zinc-900">
+          <div>
+            <span className="text-[11px] font-medium text-emerald-700 block">
+              Assigned to you
+            </span>
+            <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight text-balance">
+              Delivery queue
+            </h2>
+          </div>
+          <span className="font-mono text-[11px] text-zinc-500">
+            {filteredOrders.length} order{filteredOrders.length === 1 ? "" : "s"}
+          </span>
         </div>
 
         {loading && (
@@ -328,7 +386,7 @@ export const RiderDashboard = () => {
             );
           })}
         </div>
-      </main>
+      </section>
 
       {viewImage && (
         <div

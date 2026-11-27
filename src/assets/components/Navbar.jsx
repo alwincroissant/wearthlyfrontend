@@ -48,7 +48,8 @@ export const Navbar = ({ currentPage }) => {
   const initials = user
     ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase()
     : "JD";
-  const profileTab = location.pathname.startsWith("/profile")
+  const profileBase = user?.role === "rider" ? "/rider/profile" : "/profile";
+  const profileTab = location.pathname.startsWith(profileBase)
     ? location.pathname.split("/")[2] || "personal-info"
     : null;
 
@@ -128,7 +129,7 @@ export const Navbar = ({ currentPage }) => {
 
   const handleNavClick = (subTab) => {
     setIsDropdownOpen(false);
-    navigate(`/profile/${subTab}`);
+    navigate(`${profileBase}/${subTab}`);
   };
 
   const handleLogout = async () => {

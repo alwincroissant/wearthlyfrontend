@@ -3,19 +3,35 @@ import { Outlet, Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getProfilePictureUrl } from "../../utils/profilePicture";
 
-export const AdminLayout = ({ activeTab: propActiveTab }) => {
+export const AdminLayout = ({
+  activeTab: propActiveTab,
+  navItems: navItemsProp,
+  basePath = "/admin",
+  brandLabel = "Brand Operations",
+  storeLabel = "Wearthly Store",
+  footerLink = {
+    to: "/",
+    label: "Storefront View",
+    title: "Return to Customer Storefront",
+  },
+  notifications: notificationsProp,
+  notificationsTitle = "Store Alerts",
+  notificationsSubtitle = "Mailtrap & In-App Log",
+  headerLink = { to: "/", label: "Storefront" },
+}) => {
   const { user } = useSelector((state) => state.auth);
   const location = useLocation();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
-  const activeTab =
-    propActiveTab ||
-    location.pathname.replace(/^\/admin\/?/, "").split("/")[0] ||
-    "dashboard";
+  const pathTab = location.pathname.startsWith(`${basePath}/`)
+    ? location.pathname.slice(basePath.length + 1).split("/")[0]
+    : "";
+  const viewParam = new URLSearchParams(location.search).get("view");
+  const activeTab = propActiveTab || viewParam || pathTab || "dashboard";
 
-  const navItems = [
+  const navItems = navItemsProp || [
     {
       id: "dashboard",
       group: "Operations",
@@ -183,16 +199,17 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
     },
   ];
 
-  const navGroupOrder = {
-    Operations: 0,
-    Catalog: 1,
-    "Customer & System": 2,
-  };
+  const navGroupOrder = Object.fromEntries(
+    [...new Set(navItems.map((item) => item.group))].map((group, index) => [
+      group,
+      index,
+    ])
+  );
   const orderedNavItems = [...navItems].sort(
     (a, b) => navGroupOrder[a.group] - navGroupOrder[b.group]
   );
 
-  const adminNotifications = [
+  const adminNotifications = notificationsProp || [
     {
       id: "notif-1",
       title: "Low Stock Alert",
@@ -244,7 +261,7 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
                     Wearthly
                   </span>
                   <span className="text-[10px] font-mono text-emerald-700 font-semibold block leading-none">
-                    Brand Operations
+                    {brandLabel}
                   </span>
                 </div>
               )}
@@ -280,7 +297,7 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
                     </div>
                   )}
                   <Link
-                    to={`/admin/${item.id}`}
+                    to={item.to || `${basePath}/${item.id}`}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer relative group ${
                       isActive
                         ? "bg-emerald-50 text-emerald-900 border border-emerald-300/80 font-semibold shadow-2xs"
@@ -327,11 +344,11 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
         <div className="p-2 border-t border-zinc-200 bg-zinc-50/60 space-y-2">
           {/* Storefront Link */}
           <Link
-            to="/"
+            to={footerLink.to}
             className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer border border-zinc-200/80 bg-white shadow-2xs ${
               isCollapsed ? "justify-center px-0" : ""
             }`}
-            title="Return to Customer Storefront"
+            title={footerLink.title}
           >
             <svg
               className="w-3.5 h-3.5 text-zinc-500 shrink-0"
@@ -344,7 +361,7 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
               <polyline points="10 17 15 12 10 7" />
               <line x1="15" y1="12" x2="3" y2="12" />
             </svg>
-            {!isCollapsed && <span className="truncate">Storefront View</span>}
+            {!isCollapsed && <span className="truncate">{footerLink.label}</span>}
           </Link>
 
           {/* Staff User Card */}
@@ -408,7 +425,7 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
             {/* Breadcrumb Info */}
             <div className="flex items-center gap-2 text-xs">
               <span className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">
-                Wearthly Store
+                {storeLabel}
               </span>
               <span className="text-zinc-300">/</span>
               <span className="font-bold text-zinc-900 capitalize">
@@ -437,9 +454,11 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                 </svg>
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
-                  2
-                </span>
+                {adminNotifications.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
+                    {adminNotifications.length}
+                  </span>
+                )}
               </button>
 
               {/* Notifications Dropdown */}
@@ -447,35 +466,41 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
                 <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white border border-zinc-200 rounded-lg shadow-lg z-50 p-2 text-xs animate-fadeIn">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100 px-2">
                     <span className="font-bold text-zinc-900 text-xs">
-                      Store Alerts
+                      {notificationsTitle}
                     </span>
                     <span className="text-[10px] text-zinc-500">
-                      Mailtrap & In-App Log
+                      {notificationsSubtitle}
                     </span>
                   </div>
                   <div className="space-y-1.5 max-h-72 overflow-y-auto">
-                    {adminNotifications.map((n) => (
-                      <div
-                        key={n.id}
-                        className={`p-2.5 rounded-md border transition-colors ${
-                          n.unread
-                            ? "bg-emerald-50/40 border-emerald-200/80"
-                            : "bg-zinc-50 border-zinc-100"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-semibold text-zinc-900">
-                            {n.title}
-                          </span>
-                          <span className="text-[10px] text-zinc-400 font-mono">
-                            {n.time}
-                          </span>
+                    {adminNotifications.length === 0 ? (
+                      <p className="px-2 py-4 text-center text-[11px] text-zinc-500">
+                        No alerts right now.
+                      </p>
+                    ) : (
+                      adminNotifications.map((n) => (
+                        <div
+                          key={n.id}
+                          className={`p-2.5 rounded-md border transition-colors ${
+                            n.unread
+                              ? "bg-emerald-50/40 border-emerald-200/80"
+                              : "bg-zinc-50 border-zinc-100"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-semibold text-zinc-900">
+                              {n.title}
+                            </span>
+                            <span className="text-[10px] text-zinc-400 font-mono">
+                              {n.time}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-zinc-600 mt-1 leading-relaxed">
+                            {n.detail}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-zinc-600 mt-1 leading-relaxed">
-                          {n.detail}
-                        </p>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
               )}
@@ -483,10 +508,10 @@ export const AdminLayout = ({ activeTab: propActiveTab }) => {
 
             {/* Quick Switch to Customer View */}
             <Link
-              to="/"
+              to={headerLink.to}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
             >
-              <span>Storefront</span>
+              <span>{headerLink.label}</span>
               <span className="text-zinc-400">&rarr;</span>
             </Link>
           </div>
