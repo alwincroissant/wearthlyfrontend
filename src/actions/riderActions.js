@@ -31,6 +31,7 @@ import {
   RIDER_APPLICATION_REVIEW_FAIL,
   RIDER_APPLICATION_REVIEW_RESET,
 } from "../constants/riderConstants";
+import { UPDATE_PROFILE_SUCCESS } from "../constants/profileConstants";
 
 const api = import.meta.env.VITE_API;
 
@@ -159,7 +160,7 @@ export const clearRiderErrors = () => (dispatch) => {
 
 // ── Rider applications ───────────────────────────────────────────────────────
 
-export const getMyRiderApplication = () => async (dispatch) => {
+export const getMyRiderApplication = () => async (dispatch, getState) => {
   try {
     dispatch({ type: RIDER_APPLICATION_REQUEST });
     const { data } = await axios.get(`${api}/rider/application`, {
@@ -172,6 +173,14 @@ export const getMyRiderApplication = () => async (dispatch) => {
         role: data.role,
       },
     });
+
+    // Sync an admin-approved role without calling loadUser(), which would
+    // flip auth.loading back on and show ProtectedRoute's spinner.
+    const currentRole = getState().auth.user?.role;
+    if (data.role && data.role !== currentRole) {
+      dispatch({ type: UPDATE_PROFILE_SUCCESS, payload: { role: data.role } });
+    }
+
     return { success: true, ...data };
   } catch (error) {
     const message = getErrorMessage(error);

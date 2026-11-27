@@ -17,7 +17,7 @@ const api = import.meta.env.VITE_API;
 // The JWT lives in an httpOnly cookie (invisible to JS), so we keep a small
 // marker here to avoid probing /me with a pointless 401 when signed out.
 const SESSION_MARKER = "isLoggedIn";
-const markLoggedIn = () => {
+export const markLoggedIn = () => {
   try {
     localStorage.setItem(SESSION_MARKER, "1");
   } catch {

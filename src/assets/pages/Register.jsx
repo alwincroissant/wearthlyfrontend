@@ -7,6 +7,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import registerSchema from "../schema/registerSchema.js";
 import { LOGIN_SUCCESS } from "../../constants/userConstants";
+import { markLoggedIn } from "../../actions/userActions";
 
 const API = import.meta.env.VITE_API;
 
@@ -39,6 +40,7 @@ export const Register = () => {
         withCredentials: true,
         headers: { "Content-Type": "application/json" },
       });
+      markLoggedIn();
       dispatch({ type: LOGIN_SUCCESS, payload: { ...response.user, address: response.address } });
       toast.success("Account created successfully.");
       navigate(applyAsRider ? "/apply-rider" : "/");

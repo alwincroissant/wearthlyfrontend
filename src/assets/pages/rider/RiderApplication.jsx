@@ -6,7 +6,6 @@ import {
   applyForRider,
   getMyRiderApplication,
 } from "../../../actions/riderActions";
-import { loadUser } from "../../../actions/userActions";
 
 const fmtDateTime = (value) =>
   value
@@ -52,7 +51,6 @@ export const RiderApplication = () => {
 
   useEffect(() => {
     dispatch(getMyRiderApplication());
-    dispatch(loadUser());
   }, [dispatch]);
 
   useEffect(
@@ -67,7 +65,6 @@ export const RiderApplication = () => {
     if (application.status !== "pending") return undefined;
     const intervalId = setInterval(() => {
       dispatch(getMyRiderApplication());
-      dispatch(loadUser());
     }, 15000);
     return () => clearInterval(intervalId);
   }, [application.status, dispatch]);
@@ -84,7 +81,6 @@ export const RiderApplication = () => {
 
   const refresh = () => {
     dispatch(getMyRiderApplication());
-    dispatch(loadUser());
   };
 
   const onFileChange = (event) => {
