@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -12,6 +12,8 @@ const API = import.meta.env.VITE_API;
 
 export const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const applyAsRider = new URLSearchParams(location.search).get("apply") === "rider";
   const dispatch = useDispatch();
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,7 +41,7 @@ export const Register = () => {
       });
       dispatch({ type: LOGIN_SUCCESS, payload: { ...response.user, address: response.address } });
       toast.success("Account created successfully.");
-      navigate("/");
+      navigate(applyAsRider ? "/apply-rider" : "/");
     } catch (error) {
       setSubmitError(error?.response?.data?.message || "Unable to create your account.");
     } finally {
@@ -115,6 +117,11 @@ export const Register = () => {
         <div className="bg-white border border-zinc-200 rounded-lg p-5 sm:p-6">
           <h1 className="text-xl font-semibold tracking-tight">Create your Wearthly account</h1>
           <p className="text-xs text-zinc-500 mt-1">Create a simple account to manage your orders and delivery details.</p>
+          {applyAsRider && (
+            <p className="text-xs text-emerald-700 mt-1">
+              You’ll continue to the rider application after signing up.
+            </p>
+          )}
           {submitError && <p className="mt-4 p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-700">{submitError}</p>}
           <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
