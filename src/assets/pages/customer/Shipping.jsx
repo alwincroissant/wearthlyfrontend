@@ -425,64 +425,35 @@ export const Shipping = () => {
                   1. Contact Information
                 </h2>
 
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <label className="block text-xs font-medium text-zinc-700">
-                      Full Name
-                    </label>
-                    <Link
-                      to="/profile/personal-info"
-                      className="text-[11px] font-medium text-emerald-700 hover:underline"
-                    >
-                      Change in personal info
-                    </Link>
-                  </div>
-                  <input type="hidden" {...register("recipientName")} />
-                  <div className="w-full px-3 py-2 text-sm border border-zinc-200 bg-zinc-50 text-zinc-800 rounded-lg">
-                    {form.recipientName || accountFullName || "—"}
-                  </div>
-                  {errors.recipientName && (
-                    <p className="text-[11px] text-red-600 mt-1">{errors.recipientName.message}</p>
-                  )}
+                {/* hidden inputs keep form values intact for validation */}
+                <input type="hidden" {...register("recipientName")} />
+                <input type="hidden" {...register("contactNumber")} />
+                <input type="hidden" {...register("email")} />
+
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Your details</p>
+                  <Link
+                    to="/profile/personal-info"
+                    className="text-[11px] font-medium text-emerald-700 hover:underline"
+                  >
+                    Edit in personal info →
+                  </Link>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-700 mb-1">
-                      Mobile Number <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="09171234567"
-                      {...register("contactNumber")}
-                      className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
-                        errors.contactNumber
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                          : "border-zinc-300 focus:border-zinc-900 focus:ring-zinc-900"
-                      }`}
-                    />
-                    {errors.contactNumber && (
-                      <p className="text-[11px] text-red-600 mt-1">{errors.contactNumber.message}</p>
-                    )}
+                <div className="space-y-3">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">Full Name</span>
+                    <span className="text-sm text-zinc-800">{form.recipientName || accountFullName || "—"}</span>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-700 mb-1">
-                      Email Address <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="juan@example.com"
-                      {...register("email")}
-                      className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
-                        errors.email
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                          : "border-zinc-300 focus:border-zinc-900 focus:ring-zinc-900"
-                      }`}
-                    />
-                    {errors.email && (
-                      <p className="text-[11px] text-red-600 mt-1">{errors.email.message}</p>
-                    )}
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">Mobile Number</span>
+                    <span className="text-sm text-zinc-800">
+                      {normalizePhone(user?.contactNumber || ownShippingInfo.contactNumber || "") || "—"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wide">Email</span>
+                    <span className="text-sm text-zinc-800">{user?.email || clean(ownShippingInfo.email) || "—"}</span>
                   </div>
                 </div>
               </div>

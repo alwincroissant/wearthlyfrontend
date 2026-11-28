@@ -93,6 +93,7 @@ export const ConfirmOrder = () => {
         items: selectedItems.map((item) => ({
           productId: item.productId,
           quantity: item.isVehicle ? 1 : item.quantity,
+          size: item.size || null,
           purchaseMethod: "cash",
         })),
         shippingInfo,
