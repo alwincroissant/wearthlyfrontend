@@ -184,7 +184,14 @@ export const AdminOrders = () => {
                 <div className="divide-y border rounded-lg">
                   {selectedOrder.orderItems?.map((item, index) => (
                     <div key={`${item.product?._id || item.name}-${index}`} className="p-3 flex justify-between gap-4">
-                      <span>{item.name} × {item.quantity}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        {item.name} × {item.quantity}
+                        {item.size && (
+                          <span className="rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                            Size: {item.size}
+                          </span>
+                        )}
+                      </span>
                       <span className="font-semibold">{money(item.price * item.quantity)}</span>
                     </div>
                   ))}
