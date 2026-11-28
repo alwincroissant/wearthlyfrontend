@@ -261,17 +261,19 @@ export const Orders = () => {
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openReceipt(order, "html")}
-                      className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
-                    >
-                      View report
-                    </button>
+                    {order.orderStatus === "completed" && (
+                      <button
+                        type="button"
+                        onClick={() => openReceipt(order, "html")}
+                        className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 cursor-pointer"
+                      >
+                        View receipt
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => openDetails(order)}
-                      className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
+                      className="rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 cursor-pointer"
                     >
                       View order details
                     </button>
@@ -556,37 +558,45 @@ export const Orders = () => {
                 )}
               </section>
 
-              <div className="border-t border-zinc-200 pt-4">
-                <p className="mb-2 text-[11px] text-zinc-500">
-                  The official transaction report can be printed or saved as a PDF from the report view.
-                </p>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openReceipt(activeOrder, "html")}
-                    className="rounded-md border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50"
-                  >
-                    View report
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openReceipt(activeOrder, "pdf")}
-                    className="rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
-                  >
-                    Download PDF
-                  </button>
-                  {canCancelOrder(activeOrder) && (
-                    <button
-                      type="button"
-                      onClick={() => handleCancel(activeOrder)}
-                      disabled={cancellingId === activeOrder._id}
-                      className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-40"
-                    >
-                      {cancellingId === activeOrder._id ? "Canceling..." : "Cancel order"}
-                    </button>
+              {(activeOrder.orderStatus === "completed" || canCancelOrder(activeOrder)) && (
+                <div className="border-t border-zinc-200 pt-4">
+                  {activeOrder.orderStatus === "completed" && (
+                    <p className="mb-2 text-[11px] text-zinc-500">
+                      Your official Wearthly receipt can be printed or saved as a PDF.
+                    </p>
                   )}
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {activeOrder.orderStatus === "completed" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openReceipt(activeOrder, "html")}
+                          className="rounded-md border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 cursor-pointer"
+                        >
+                          View receipt
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openReceipt(activeOrder, "pdf")}
+                          className="rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 cursor-pointer"
+                        >
+                          Download PDF
+                        </button>
+                      </>
+                    )}
+                    {canCancelOrder(activeOrder) && (
+                      <button
+                        type="button"
+                        onClick={() => handleCancel(activeOrder)}
+                        disabled={cancellingId === activeOrder._id}
+                        className="rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-40 cursor-pointer"
+                      >
+                        {cancellingId === activeOrder._id ? "Canceling..." : "Cancel order"}
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

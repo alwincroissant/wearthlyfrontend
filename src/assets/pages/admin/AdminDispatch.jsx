@@ -129,6 +129,7 @@ export const AdminDispatch = () => {
 
   const [activeFilter, setActiveFilter] = useState("unassigned");
   const [searchQuery, setSearchQuery] = useState("");
+  const [riderSearch, setRiderSearch] = useState("");
   const [riderSelections, setRiderSelections] = useState({});
   const [reviewOrder, setReviewOrder] = useState(null);
   const [reviewNote, setReviewNote] = useState("");
@@ -397,60 +398,29 @@ export const AdminDispatch = () => {
       {
         field: "assignedRider",
         headerName: "Assigned Rider",
-        minWidth: 235,
-        flex: 1.15,
-        sortable: false,
+        minWidth: 165,
+        flex: 0.9,
+        valueGetter: (_value, row) => resolveAssignedRiderLabel(row),
         renderCell: (params) => {
           const currentRiderId = orderRiderId(params.row);
-          const selected = riderSelections[params.row._id] ?? currentRiderId;
-          const canAssign = isAssignable(params.row);
-
-          if (!canAssign) {
+          if (!currentRiderId) {
             return (
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-xs font-medium text-zinc-700">
-                  {currentRiderId
-                    ? resolveAssignedRiderLabel(params.row)
-                    : "Unassigned"}
-                </span>
-                <span className="text-[10px] text-zinc-400">
-                  {params.row.orderStatus === "pending"
-                    ? "Move to processing first"
-                    : "Locked"}
-                </span>
-              </div>
+              <span className="admin-table-badge border border-zinc-200 bg-zinc-100 text-[11px] font-medium text-zinc-500">
+                Unassigned
+              </span>
             );
           }
 
           return (
-            <div className="flex w-full min-w-0 items-center gap-1.5">
-              <select
-                value={selected}
-                onChange={(event) =>
-                  setRiderSelections((current) => ({
-                    ...current,
-                    [params.row._id]: event.target.value,
-                  }))
-                }
-                disabled={ridersLoading || assigning}
-                className="h-8 min-w-0 flex-1 rounded border border-zinc-300 bg-white px-2 text-[11px] text-zinc-800 focus:border-emerald-600 focus:outline-none disabled:bg-zinc-100"
-                aria-label={`Assign rider to ${params.row.orderNumber}`}
-              >
-                <option value="">Unassigned</option>
-                {riders.map((rider) => (
-                  <option key={rider._id} value={rider._id}>
-                    {riderName(rider)}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => handleAssign(params.row)}
-                disabled={assigning || selected === currentRiderId}
-                className="h-8 shrink-0 rounded bg-emerald-700 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 cursor-pointer"
-              >
-                {currentRiderId ? "Save" : "Assign"}
-              </button>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate text-xs font-semibold text-zinc-900">
+                {resolveAssignedRiderLabel(params.row)}
+              </span>
+              {params.row.assignedAt && (
+                <span className="text-[10px] text-zinc-500">
+                  Assigned {fmtDate(params.row.assignedAt)}
+                </span>
+              )}
             </div>
           );
         },
@@ -790,11 +760,23 @@ export const AdminDispatch = () => {
               </div>
 
               {isAssignable(detailOrder) && (
-                <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                    Assign / Reassign Rider
-                  </p>
-                  <div className="mt-2 flex items-center gap-2">
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                      Assign / Reassign Rider
+                    </p>
+                    <span className="text-[10px] text-zinc-500">
+                      {riders.length} active rider{riders.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <input
+                    type="search"
+                    value={riderSearch}
+                    onChange={(event) => setRiderSearch(event.target.value)}
+                    placeholder="Filter riders by name or email..."
+                    className="h-8 w-full rounded border border-zinc-300 bg-white px-2.5 text-xs text-zinc-800 focus:border-emerald-600 focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2">
                     <select
                       value={
                         riderSelections[detailOrder._id] ??
@@ -810,11 +792,24 @@ export const AdminDispatch = () => {
                       className="h-9 flex-1 rounded border border-zinc-300 bg-white px-2.5 text-xs text-zinc-800 focus:border-emerald-600 focus:outline-none"
                     >
                       <option value="">Unassigned</option>
-                      {riders.map((rider) => (
-                        <option key={rider._id} value={rider._id}>
-                          {riderName(rider)}
-                        </option>
-                      ))}
+                      {riders
+                        .filter((rider) => {
+                          const q = riderSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          const selectedId =
+                            riderSelections[detailOrder._id] ??
+                            orderRiderId(detailOrder);
+                          if (String(rider._id) === String(selectedId)) return true;
+                          return `${riderName(rider)} ${rider.email || ""}`
+                            .toLowerCase()
+                            .includes(q);
+                        })
+                        .map((rider) => (
+                          <option key={rider._id} value={rider._id}>
+                            {riderName(rider)}
+                            {rider.email ? ` (${rider.email})` : ""}
+                          </option>
+                        ))}
                     </select>
                     <button
                       type="button"
