@@ -109,6 +109,10 @@ export const Shipping = () => {
     [isAddingNew, addresses.length],
   );
 
+  const accountFullName = user
+    ? `${user.firstName || ""} ${user.lastName || ""}`.trim()
+    : "";
+
   const {
     control,
     register,
@@ -121,8 +125,7 @@ export const Shipping = () => {
     resolver: yupResolver(shippingSchema),
     defaultValues: {
       recipientName:
-        clean(ownShippingInfo.recipientName) ||
-        (user ? `${user.firstName || ""} ${user.lastName || ""}`.trim() : ""),
+        accountFullName || clean(ownShippingInfo.recipientName),
       contactNumber: normalizePhone(
         ownShippingInfo.contactNumber || user?.contactNumber || "",
       ),
@@ -423,19 +426,21 @@ export const Shipping = () => {
                 </h2>
 
                 <div>
-                  <label className="block text-xs font-medium text-zinc-700 mb-1">
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Juan Dela Cruz"
-                    {...register("recipientName")}
-                    className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
-                      errors.recipientName
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                        : "border-zinc-300 focus:border-zinc-900 focus:ring-zinc-900"
-                    }`}
-                  />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="block text-xs font-medium text-zinc-700">
+                      Full Name
+                    </label>
+                    <Link
+                      to="/profile/personal-info"
+                      className="text-[11px] font-medium text-emerald-700 hover:underline"
+                    >
+                      Change in personal info
+                    </Link>
+                  </div>
+                  <input type="hidden" {...register("recipientName")} />
+                  <div className="w-full px-3 py-2 text-sm border border-zinc-200 bg-zinc-50 text-zinc-800 rounded-lg">
+                    {form.recipientName || accountFullName || "—"}
+                  </div>
                   {errors.recipientName && (
                     <p className="text-[11px] text-red-600 mt-1">{errors.recipientName.message}</p>
                   )}
