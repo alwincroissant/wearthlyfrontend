@@ -10,22 +10,6 @@ const packageIcon = (
   </svg>
 );
 
-const truckIcon = (
-  <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="1" y="5" width="15" height="12" rx="1" />
-    <path d="M16 8h4l3 3v5h-7z" />
-    <circle cx="5.5" cy="18" r="2" />
-    <circle cx="18.5" cy="18" r="2" />
-  </svg>
-);
-
-const checkIcon = (
-  <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-    <polyline points="22 4 12 14.01 9 11.01" />
-  </svg>
-);
-
 const userIcon = (
   <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -34,27 +18,7 @@ const userIcon = (
 );
 
 const navItems = [
-  {
-    id: "processing",
-    group: "Deliveries",
-    label: "To pick up",
-    to: "/rider/dashboard?view=processing",
-    icon: packageIcon,
-  },
-  {
-    id: "shipped",
-    group: "Deliveries",
-    label: "On the way",
-    to: "/rider/dashboard?view=shipped",
-    icon: truckIcon,
-  },
-  {
-    id: "completed",
-    group: "Deliveries",
-    label: "Delivered",
-    to: "/rider/dashboard?view=completed",
-    icon: checkIcon,
-  },
+  { id: "dashboard", group: "Deliveries", label: "All deliveries", to: "/rider/dashboard", icon: packageIcon },
   { id: "profile", group: "Account", label: "Personal profile", to: "/rider/profile", icon: userIcon },
 ];
 
@@ -64,7 +28,6 @@ export const RiderLayout = () => (
     brandLabel="Rider Operations"
     storeLabel="Wearthly Rider"
     navItems={navItems}
-    defaultTab="processing"
     notifications={[]}
     notificationsTitle="Rider Alerts"
     notificationsSubtitle="Delivery updates"

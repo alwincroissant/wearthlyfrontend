@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
@@ -54,24 +53,10 @@ const itemSummary = (items = []) =>
         .join(", ")}`
     : "No items listed";
 
-const filters = [
-  ["processing", "To pick up"],
-  ["shipped", "On the way"],
-  ["completed", "Delivered"],
-];
-
 export const RiderDashboard = () => {
   const dispatch = useDispatch();
   const { orders = [], loading, error } = useSelector((state) => state.riderOrders);
   const { loading: uploading } = useSelector((state) => state.riderUpload);
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const queryFilter = searchParams.get("view");
-  const activeFilter = filters.some(([value]) => value === queryFilter)
-    ? queryFilter
-    : "processing";
-  const setActiveFilter = (value) =>
-    setSearchParams({ view: value }, { replace: true });
 
   const [files, setFiles] = useState({});
   const [previews, setPreviews] = useState({});
@@ -94,11 +79,6 @@ export const RiderDashboard = () => {
       });
     },
     [],
-  );
-
-  const filteredOrders = useMemo(
-    () => orders.filter((order) => order.orderStatus === activeFilter),
-    [activeFilter, orders],
   );
 
   const handleFileChange = (orderId, event) => {
@@ -222,23 +202,6 @@ export const RiderDashboard = () => {
         </div>
       )}
 
-      <div className="flex gap-2 overflow-x-auto border-b border-zinc-200">
-        {filters.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setActiveFilter(value)}
-            className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
-              activeFilter === value
-                ? "border-emerald-600 text-emerald-700"
-                : "border-transparent text-zinc-500 hover:text-zinc-900"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-zinc-900">
           <div>
@@ -246,11 +209,11 @@ export const RiderDashboard = () => {
               Assigned to you
             </span>
             <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight text-balance">
-              Delivery queue
+              All deliveries
             </h2>
           </div>
           <span className="font-mono text-[11px] text-zinc-500">
-            {filteredOrders.length} order{filteredOrders.length === 1 ? "" : "s"}
+            {orders.length} order{orders.length === 1 ? "" : "s"}
           </span>
         </div>
 
@@ -260,7 +223,7 @@ export const RiderDashboard = () => {
           </div>
         )}
 
-        {!loading && !filteredOrders.length && (
+        {!loading && !orders.length && (
           <div className="rounded-xl border border-zinc-200 bg-white p-10 text-center">
             <h2 className="font-bold text-zinc-900">No orders here</h2>
             <p className="mt-2 text-sm text-zinc-500">Orders assigned to you will appear here.</p>
@@ -268,7 +231,7 @@ export const RiderDashboard = () => {
         )}
 
         <div className="space-y-4">
-          {filteredOrders.map((order) => {
+          {orders.map((order) => {
             const shipmentStatus = order.shipmentProof?.status || "not_uploaded";
             const canUploadShipment = ["not_uploaded", "rejected"].includes(shipmentStatus);
 
