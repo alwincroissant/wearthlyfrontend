@@ -54,6 +54,11 @@ export const Cart = () => {
                   <div className="flex-1 min-w-0">
                     <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-700">{item.brand || "Wearthly"}</p>
                     <h2 className="font-bold text-sm mt-1">{item.name}</h2>
+                    {item.size && (
+                      <span className="inline-block mt-1 rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
+                        Size: {item.size}
+                      </span>
+                    )}
                     <p className="text-xs text-zinc-500 mt-1">Thoughtfully made for everyday wear</p>
                     <div className="flex items-center gap-3 mt-3">
                       <button type="button" onClick={() => dispatch(updateCartItemQuantity(item.cartItemId, Math.max(1, item.quantity - 1)))} className="w-6 h-6 border rounded">−</button>
