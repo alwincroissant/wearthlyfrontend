@@ -2,6 +2,7 @@ import {
   ADD_TO_CART,
   REMOVE_ITEM_CART,
   UPDATE_ITEM_CART,
+  UPDATE_CART_ITEM_SIZE,
   SELECT_CART_ITEM,
   SELECT_ALL_CART_ITEMS,
   SAVE_SHIPPING_INFO,
@@ -93,6 +94,43 @@ export const cartReducer = (state = initialState, action) => {
       const updated = state.cartItems.map((item) =>
         item.cartItemId === cartItemId ? { ...item, quantity } : item
       )
+      persist(updated, state.shippingInfo)
+      return { ...state, cartItems: updated }
+    }
+
+    case UPDATE_CART_ITEM_SIZE: {
+      const { cartItemId, newSize } = action.payload
+      const target = state.cartItems.find((i) => i.cartItemId === cartItemId)
+      if (!target || target.size === newSize) return state
+
+      const sizeEntry = (target.availableSizes || []).find((s) => s.size === newSize)
+      const newStock = sizeEntry ? sizeEntry.stock : target.inStock
+      if (newStock <= 0) return state
+
+      const newCartItemId = `${target.productId}-${newSize}`
+      const existingSameSize = state.cartItems.find(
+        (i) => i.cartItemId === newCartItemId && i.cartItemId !== cartItemId
+      )
+
+      let updated
+      if (existingSameSize) {
+        const mergedQty = Math.min(newStock, (existingSameSize.quantity || 1) + (target.quantity || 1))
+        updated = state.cartItems
+          .filter((i) => i.cartItemId !== cartItemId)
+          .map((i) => (i.cartItemId === newCartItemId ? { ...i, quantity: mergedQty, inStock: newStock } : i))
+      } else {
+        updated = state.cartItems.map((item) =>
+          item.cartItemId === cartItemId
+            ? {
+                ...item,
+                cartItemId: newCartItemId,
+                size: newSize,
+                inStock: newStock,
+                quantity: Math.min(item.quantity || 1, newStock),
+              }
+            : item
+        )
+      }
       persist(updated, state.shippingInfo)
       return { ...state, cartItems: updated }
     }

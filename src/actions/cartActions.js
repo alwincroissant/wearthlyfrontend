@@ -3,6 +3,7 @@ import {
   ADD_TO_CART,
   REMOVE_ITEM_CART,
   UPDATE_ITEM_CART,
+  UPDATE_CART_ITEM_SIZE,
   SELECT_CART_ITEM,
   SELECT_ALL_CART_ITEMS,
   SAVE_SHIPPING_INFO,
@@ -87,6 +88,7 @@ export const addToCart = (productId, quantity = 1, selectedSize = null) => async
       category: categoryName,
       brand: p?.brand?.name || p?.brand || '',
       size,
+      availableSizes: p.hasSizes ? (p.sizes || []) : [],
       inStock: availableStock,
       quantity: Math.min(quantity, availableStock),
       isVehicle,
@@ -109,6 +111,11 @@ export const removeFromCart = (cartItemId) => (dispatch) => {
 export const updateCartItemQuantity = (cartItemId, quantity) => (dispatch) => {
   if (!Number.isInteger(quantity) || quantity < 1) return
   dispatch({ type: UPDATE_ITEM_CART, payload: { cartItemId, quantity } })
+}
+
+export const updateCartItemSize = (cartItemId, newSize) => (dispatch) => {
+  if (!newSize) return
+  dispatch({ type: UPDATE_CART_ITEM_SIZE, payload: { cartItemId, newSize } })
 }
 
 export const selectCartItem = (cartItemId, selected) => (dispatch) => {

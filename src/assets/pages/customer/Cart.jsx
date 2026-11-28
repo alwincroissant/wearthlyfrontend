@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { clearCart, removeFromCart, selectAllCartItems, selectCartItem, updateCartItemQuantity } from "../../../actions/cartActions";
+import { clearCart, removeFromCart, selectAllCartItems, selectCartItem, updateCartItemQuantity, updateCartItemSize } from "../../../actions/cartActions";
 import { ProductImagePlaceholder } from "../../components/ProductImagePlaceholder";
 import { toast } from "react-toastify";
 
@@ -54,11 +54,29 @@ export const Cart = () => {
                   <div className="flex-1 min-w-0">
                     <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-700">{item.brand || "Wearthly"}</p>
                     <h2 className="font-bold text-sm mt-1">{item.name}</h2>
-                    {item.size && (
+                    {item.availableSizes?.length > 0 ? (
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <label htmlFor={`size-${item.cartItemId}`} className="text-[11px] font-medium text-zinc-500">
+                          Size:
+                        </label>
+                        <select
+                          id={`size-${item.cartItemId}`}
+                          value={item.size || ""}
+                          onChange={(e) => dispatch(updateCartItemSize(item.cartItemId, e.target.value))}
+                          className="h-7 rounded border border-zinc-300 bg-white px-2 text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:outline-none cursor-pointer"
+                        >
+                          {item.availableSizes.map((s) => (
+                            <option key={s.size} value={s.size} disabled={s.stock <= 0}>
+                              {s.size}{s.stock <= 0 ? " (Out of stock)" : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : item.size ? (
                       <span className="inline-block mt-1 rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
                         Size: {item.size}
                       </span>
-                    )}
+                    ) : null}
                     <p className="text-xs text-zinc-500 mt-1">Thoughtfully made for everyday wear</p>
                     <div className="flex items-center gap-3 mt-3">
                       <button type="button" onClick={() => dispatch(updateCartItemQuantity(item.cartItemId, Math.max(1, item.quantity - 1)))} className="w-6 h-6 border rounded">−</button>
