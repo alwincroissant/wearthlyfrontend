@@ -237,6 +237,11 @@ export const Orders = () => {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold">{item.name}</p>
                         <p className="text-[11px] text-zinc-500">Qty: {item.quantity}</p>
+                        {item.size && (
+                          <span className="mt-1 inline-block rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600">
+                            Size: {item.size}
+                          </span>
+                        )}
                       </div>
                       <span className="whitespace-nowrap text-xs font-semibold">
                         {fmt(item.price * item.quantity)}
@@ -426,6 +431,11 @@ export const Orders = () => {
                         <p className="text-[11px] text-zinc-500">
                           {fmt(item.price)} × {item.quantity}
                         </p>
+                        {item.size && (
+                          <span className="mt-1 inline-block rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600">
+                            Size: {item.size}
+                          </span>
+                        )}
                       </div>
                       <span className="whitespace-nowrap text-xs font-semibold">
                         {fmt(item.price * item.quantity)}
