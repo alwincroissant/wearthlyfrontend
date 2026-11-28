@@ -41,15 +41,8 @@ export const addToCart = (productId, quantity = 1, selectedSize = null) => async
     }
 
     const size = p.hasSizes && selectedSize ? String(selectedSize).trim().toUpperCase() : null
-    if (p.hasSizes && !size) {
-      return {
-        success: false,
-        message: `Please select a size for "${p.name}".`,
-      }
-    }
-
-    const sizeEntry = p.hasSizes ? (p.sizes || []).find((s) => s.size === size) : null
-    const availableStock = p.hasSizes ? (sizeEntry?.stock ?? 0) : p.stock
+    const sizeEntry = p.hasSizes && size ? (p.sizes || []).find((s) => s.size === size) : null
+    const availableStock = p.hasSizes && size ? (sizeEntry?.stock ?? 0) : p.stock
 
     if (availableStock <= 0) {
       return {
@@ -88,6 +81,7 @@ export const addToCart = (productId, quantity = 1, selectedSize = null) => async
       category: categoryName,
       brand: p?.brand?.name || p?.brand || '',
       size,
+      hasSizes: Boolean(p.hasSizes),
       availableSizes: p.hasSizes ? (p.sizes || []) : [],
       inStock: availableStock,
       quantity: Math.min(quantity, availableStock),

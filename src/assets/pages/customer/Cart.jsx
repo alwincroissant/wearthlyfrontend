@@ -26,6 +26,11 @@ export const Cart = () => {
       toast.info("Select at least one item to continue.");
       return;
     }
+    const missingSize = selected.find((i) => (i.hasSizes || i.availableSizes?.length > 0) && !i.size);
+    if (missingSize) {
+      toast.warning(`Please select a size for "${missingSize.name}" before checking out.`);
+      return;
+    }
     navigate("/checkout/shipping");
   };
 
@@ -63,8 +68,15 @@ export const Cart = () => {
                           id={`size-${item.cartItemId}`}
                           value={item.size || ""}
                           onChange={(e) => dispatch(updateCartItemSize(item.cartItemId, e.target.value))}
-                          className="h-7 rounded border border-zinc-300 bg-white px-2 text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:outline-none cursor-pointer"
+                          className={`h-7 rounded border bg-white px-2 text-xs font-semibold text-zinc-800 focus:border-zinc-900 focus:outline-none cursor-pointer ${
+                            !item.size ? "border-amber-500 text-amber-800" : "border-zinc-300"
+                          }`}
                         >
+                          {!item.size && (
+                            <option value="" disabled>
+                              Select size...
+                            </option>
+                          )}
                           {item.availableSizes.map((s) => (
                             <option key={s.size} value={s.size} disabled={s.stock <= 0}>
                               {s.size}{s.stock <= 0 ? " (Out of stock)" : ""}
