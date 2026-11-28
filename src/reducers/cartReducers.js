@@ -59,9 +59,9 @@ export const cartReducer = (state = initialState, action) => {
         persist(updated, state.shippingInfo)
         return { ...state, cartItems: updated }
       }
-      // Parts: accumulate quantity if same productId already in cart
+      // Parts: accumulate quantity if same productId (and same size) already in cart
       const existingIndex = state.cartItems.findIndex(
-        (i) => i.productId === incoming.productId && !i.isVehicle
+        (i) => i.productId === incoming.productId && (i.size || null) === (incoming.size || null) && !i.isVehicle
       )
       let updated
       if (existingIndex >= 0) {

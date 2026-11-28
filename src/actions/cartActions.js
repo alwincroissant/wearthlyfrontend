@@ -18,11 +18,13 @@ const getErrorMessage = (error) =>
 
 // Generate a stable cartItemId for a product entry.
 // Motorcycles: unique per addition (timestamp-based), parts: productId
-const makeCartItemId = (productId, isVehicle) =>
-  isVehicle ? `${productId}-${Date.now()}` : productId
+const makeCartItemId = (productId, isVehicle, size = null) => {
+  if (isVehicle) return `${productId}-${Date.now()}`
+  return size ? `${productId}-${size}` : productId
+}
 
 // Add a product to the cart (fetches fresh data from backend & enforces stock limit)
-export const addToCart = (productId, quantity = 1) => async (dispatch, getState) => {
+export const addToCart = (productId, quantity = 1, selectedSize = null) => async (dispatch, getState) => {
   try {
     const { data } = await axios.get(`${api}/product/${productId}`, {
       withCredentials: true,
@@ -37,28 +39,39 @@ export const addToCart = (productId, quantity = 1) => async (dispatch, getState)
       }
     }
 
-    if (p.stock <= 0) {
+    const size = p.hasSizes && selectedSize ? String(selectedSize).trim().toUpperCase() : null
+    if (p.hasSizes && !size) {
       return {
         success: false,
-        message: `"${p.name}" is currently Out of Stock.`,
+        message: `Please select a size for "${p.name}".`,
+      }
+    }
+
+    const sizeEntry = p.hasSizes ? (p.sizes || []).find((s) => s.size === size) : null
+    const availableStock = p.hasSizes ? (sizeEntry?.stock ?? 0) : p.stock
+
+    if (availableStock <= 0) {
+      return {
+        success: false,
+        message: `"${p.name}"${size ? ` (${size})` : ''} is currently Out of Stock.`,
         stock: 0,
       }
     }
 
     const { cart } = getState()
     const currentInCart = (cart.cartItems || [])
-      .filter((i) => i.productId === productId)
+      .filter((i) => i.productId === productId && (p.hasSizes ? i.size === size : true))
       .reduce((sum, i) => sum + (i.quantity || 1), 0)
 
-    if (currentInCart + quantity > p.stock) {
-      const remaining = Math.max(0, p.stock - currentInCart)
+    if (currentInCart + quantity > availableStock) {
+      const remaining = Math.max(0, availableStock - currentInCart)
       return {
         success: false,
         message:
-          currentInCart >= p.stock
-            ? `Stock limit reached! You already have all ${p.stock} available units of "${p.name}" in your cart.`
-            : `Cannot add ${quantity} more. Stock limit of ${p.stock} reached (${currentInCart} already in cart, only ${remaining} available).`,
-        stock: p.stock,
+          currentInCart >= availableStock
+            ? `Stock limit reached! You already have all ${availableStock} available units of "${p.name}"${size ? ` (${size})` : ''} in your cart.`
+            : `Cannot add ${quantity} more. Stock limit of ${availableStock} reached (${currentInCart} already in cart, only ${remaining} available).`,
+        stock: availableStock,
         currentInCart,
       }
     }
@@ -66,15 +79,16 @@ export const addToCart = (productId, quantity = 1) => async (dispatch, getState)
     const categoryName = p?.category?.name || p?.category || ''
     const isVehicle = categoryName === 'Motorcycles'
     const item = {
-      cartItemId: makeCartItemId(productId, isVehicle),
+      cartItemId: makeCartItemId(productId, isVehicle, size),
       productId: p._id,
       name: p.name,
       price: p.price,
       image: p.images?.[0]?.url || '',
       category: categoryName,
       brand: p?.brand?.name || p?.brand || '',
-      inStock: p.stock,
-      quantity: Math.min(quantity, p.stock),
+      size,
+      inStock: availableStock,
+      quantity: Math.min(quantity, availableStock),
       isVehicle,
       selected: true,
     }

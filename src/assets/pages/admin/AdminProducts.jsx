@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import { DataGrid } from "@mui/x-data-grid";
+import { buildEmptySizes, mergeProductSizes } from "../../../utils/clothingSizes";
 import {
   getAdminProducts,
   newProduct,
@@ -406,6 +407,23 @@ const ProductModal = ({
     setImageList((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const [hasSizes, setHasSizes] = useState(Boolean(editingProduct?.hasSizes));
+  const [sizes, setSizes] = useState(() =>
+    editingProduct?.hasSizes ? mergeProductSizes(editingProduct.sizes) : buildEmptySizes(),
+  );
+
+  useEffect(() => {
+    setHasSizes(Boolean(editingProduct?.hasSizes));
+    setSizes(
+      editingProduct?.hasSizes ? mergeProductSizes(editingProduct.sizes) : buildEmptySizes(),
+    );
+  }, [editingProduct, isOpen]);
+
+  const totalSizeStock = useMemo(
+    () => sizes.reduce((sum, s) => sum + Math.max(0, Number(s.stock) || 0), 0),
+    [sizes],
+  );
+
   const onSubmitProduct = (data) => {
     if (isLoading || isSubmitting) return;
 
@@ -417,7 +435,9 @@ const ProductModal = ({
       name: data.name.trim(),
       description: data.description ? data.description.trim() : "",
       price: Number(data.price),
-      stock: Number(data.stock),
+      stock: hasSizes ? totalSizeStock : Number(data.stock),
+      hasSizes,
+      sizes: hasSizes ? sizes.map((s) => ({ size: s.size, stock: Math.max(0, Number(s.stock) || 0) })) : [],
       lowStockThreshold: Number(data.lowStockThreshold),
       isFeatured: Boolean(data.isFeatured),
       images: imageList.map((item) => item.data),
@@ -524,23 +544,63 @@ const ProductModal = ({
                 <span className="text-[11px] text-rose-600 block">{errors.price.message}</span>
               )}
             </div>
-            <div className="space-y-1">
-              <label htmlFor="product-stock" className="font-semibold text-zinc-900">
-                Stock *
+            <div className="space-y-2 sm:col-span-2">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hasSizes}
+                  onChange={(e) => setHasSizes(e.target.checked)}
+                  className="h-4 w-4 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-700"
+                />
+                <span>Clothing Sizes (XS–XXL)</span>
               </label>
-              <input
-                id="product-stock"
-                type="number"
-                min={0}
-                {...register("stock")}
-                className={`w-full h-9 px-3 border rounded font-mono transition-colors focus:outline-2 focus:outline-offset-1 ${
-                  errors.stock
-                    ? "border-rose-500 focus:border-rose-500 focus:outline-rose-500"
-                    : "border-zinc-300 focus:border-emerald-700 focus:outline-emerald-700"
-                }`}
-              />
-              {errors.stock && (
-                <span className="text-[11px] text-rose-600 block">{errors.stock.message}</span>
+              {hasSizes ? (
+                <div className="rounded border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {sizes.map((entry, idx) => (
+                      <div key={entry.size} className="space-y-1">
+                        <label className="block text-[11px] font-bold text-zinc-700 text-center">
+                          {entry.size}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={entry.stock}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setSizes((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, stock: val } : item)),
+                            );
+                          }}
+                          className="w-full h-8 px-2 border border-zinc-300 rounded bg-white text-center font-mono text-xs focus:border-emerald-700 focus:outline-none"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-zinc-600 font-medium">
+                    Total Stock (auto-calculated): <span className="font-mono font-bold text-zinc-900">{totalSizeStock}</span>
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <label htmlFor="product-stock" className="font-semibold text-zinc-900">
+                    Stock *
+                  </label>
+                  <input
+                    id="product-stock"
+                    type="number"
+                    min={0}
+                    {...register("stock")}
+                    className={`w-full h-9 px-3 border rounded font-mono transition-colors focus:outline-2 focus:outline-offset-1 ${
+                      errors.stock
+                        ? "border-rose-500 focus:border-rose-500 focus:outline-rose-500"
+                        : "border-zinc-300 focus:border-emerald-700 focus:outline-emerald-700"
+                    }`}
+                  />
+                  {errors.stock && (
+                    <span className="text-[11px] text-rose-600 block">{errors.stock.message}</span>
+                  )}
+                </div>
               )}
               {isEdit && (
                 <div className="mt-2 space-y-1">

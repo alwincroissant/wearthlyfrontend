@@ -197,29 +197,50 @@ export const ProductDetails = () => {
     }
   };
 
+  const [selectedSize, setSelectedSize] = useState(null);
+  const hasSizes = Boolean(product?.hasSizes && product?.sizes?.length > 0);
+  const activeStock = hasSizes
+    ? (selectedSize ? (product.sizes.find((s) => s.size === selectedSize)?.stock ?? 0) : 0)
+    : inStock;
+
+  useEffect(() => {
+    if (product?.hasSizes && Array.isArray(product?.sizes)) {
+      const firstAvailable = product.sizes.find((s) => s.stock > 0);
+      setSelectedSize(firstAvailable ? firstAvailable.size : null);
+    } else {
+      setSelectedSize(null);
+    }
+  }, [product?._id, product?.hasSizes, product?.sizes]);
+
   const handleAddToCart = async () => {
+    if (hasSizes && !selectedSize) {
+      toast.warning("Please select a size first.");
+      return;
+    }
+
     const finalQty = Number(quantity) || 1;
     setQuantity(finalQty);
 
+    const maxStock = activeStock;
     const inCart = (cartItems || [])
-      .filter((i) => i.productId === product._id)
+      .filter((i) => i.productId === product._id && (hasSizes ? i.size === selectedSize : true))
       .reduce((sum, i) => sum + (i.quantity || 1), 0);
 
-    if (inCart + finalQty > inStock) {
-      const remaining = Math.max(0, inStock - inCart);
+    if (inCart + finalQty > maxStock) {
+      const remaining = Math.max(0, maxStock - inCart);
       const warnMsg =
-        inCart >= inStock
-          ? `Stock limit reached! You already have all ${inStock} available units of "${product.name}" in your cart.`
-          : `Cannot add ${finalQty} units. Stock limit is ${inStock} (${inCart} already in cart, only ${remaining} available).`;
+        inCart >= maxStock
+          ? `Stock limit reached! You already have all ${maxStock} available units of "${product.name}"${selectedSize ? ` (${selectedSize})` : ""} in your cart.`
+          : `Cannot add ${finalQty} units. Stock limit is ${maxStock} (${inCart} already in cart, only ${remaining} available).`;
       toast.warning(warnMsg);
       return;
     }
 
-    const result = await dispatch(addToCart(product._id, finalQty));
+    const result = await dispatch(addToCart(product._id, finalQty, hasSizes ? selectedSize : null));
     if (result && result.success === false) {
       toast.warning(result.message || `Cannot add to cart: Stock limit reached!`);
     } else {
-      toast.success(`Added ${finalQty} × "${product.name}" to your cart!`);
+      toast.success(`Added ${finalQty} × "${product.name}"${selectedSize ? ` (${selectedSize})` : ""} to your cart!`);
     }
   };
 
@@ -575,6 +596,46 @@ export const ProductDetails = () => {
 
             {/* Quantity and actions */}
             <div className="pt-2 space-y-3">
+              {hasSizes && (
+                <div className="space-y-2 pb-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-zinc-800 uppercase tracking-wider">Size</span>
+                    {selectedSize && (
+                      <span className="text-zinc-500">
+                        Selected: <strong className="text-zinc-900">{selectedSize}</strong> ({activeStock} left)
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((s) => {
+                      const outOfStock = s.stock <= 0;
+                      const isSelected = selectedSize === s.size;
+                      return (
+                        <button
+                          key={s.size}
+                          type="button"
+                          disabled={outOfStock}
+                          title={outOfStock ? "Out of Stock" : `${s.stock} available`}
+                          onClick={() => {
+                            setSelectedSize(s.size);
+                            setQuantity(1);
+                          }}
+                          className={`min-w-[44px] h-9 px-3 rounded border text-xs font-semibold transition-colors ${
+                            outOfStock
+                              ? "border-zinc-200 bg-zinc-100 text-zinc-400 line-through cursor-not-allowed opacity-60"
+                              : isSelected
+                                ? "border-emerald-700 bg-emerald-700 text-white cursor-pointer"
+                                : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900 cursor-pointer"
+                          }`}
+                        >
+                          {s.size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center gap-3">
                 <div className="flex items-center border border-zinc-300 rounded-md overflow-hidden bg-white">
                   <button
@@ -606,13 +667,13 @@ export const ProductDetails = () => {
                     +
                   </button>
                 </div>
-                <span className="text-xs text-zinc-500">{inStock} in stock</span>
+                <span className="text-xs text-zinc-500">{activeStock} in stock</span>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <button
                   type="button"
-                  disabled={inStock === 0}
+                  disabled={activeStock === 0 || (hasSizes && !selectedSize)}
                   onClick={handleAddToCart}
                   className="flex-1 h-11 rounded-md bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-zinc-200 disabled:text-zinc-400 text-white text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
@@ -621,7 +682,7 @@ export const ProductDetails = () => {
                     <circle cx="20" cy="21" r="1" />
                     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                   </svg>
-                  {inStock === 0 ? "Sold out" : "Add to cart"}
+                  {inStock === 0 ? "Sold out" : hasSizes && !selectedSize ? "Select a size" : "Add to cart"}
                 </button>
 
               </div>
