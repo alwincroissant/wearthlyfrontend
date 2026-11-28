@@ -341,7 +341,7 @@ export const Homepage = ({ onNavigate }) => {
               <div className="lg:col-span-7">
                 <div className="relative rounded-xl overflow-hidden aspect-[4/5] bg-zinc-900 shadow-2xl">
                   <img
-                    src="/model1.jpg"
+                    src="/1.jpg"
                     alt="Wearthly model"
                     className="w-full h-full object-cover object-center"
                   />
@@ -374,21 +374,21 @@ export const Homepage = ({ onNavigate }) => {
                 <div className="grid grid-cols-3 gap-3 pt-2">
                   <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800">
                     <img
-                      src="/model1.jpg"
+                      src="/2.jpg"
                       alt="Wearthly model story 1"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800">
                     <img
-                      src="/model2.jpg"
+                      src="/3.jpg"
                       alt="Wearthly model story 2"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800">
                     <img
-                      src="/model3.jpg"
+                      src="/4.jpg"
                       alt="Wearthly model story 3"
                       className="w-full h-full object-cover"
                     />
