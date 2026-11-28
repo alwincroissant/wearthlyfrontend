@@ -45,9 +45,16 @@ export const RiderApplication = () => {
   );
 
   const [contactNumber, setContactNumber] = useState("");
+  const [vehicleType, setVehicleType] = useState("motorcycle");
+  const [plateNumber, setPlateNumber] = useState("");
+  const [licenseNumber, setLicenseNumber] = useState("");
   const [statement, setStatement] = useState("");
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
+  const [licenseFile, setLicenseFile] = useState(null);
+  const [licensePreview, setLicensePreview] = useState("");
+  const [orcrFile, setOrcrFile] = useState(null);
+  const [orcrPreview, setOrcrPreview] = useState("");
 
   useEffect(() => {
     dispatch(getMyRiderApplication());
@@ -56,8 +63,10 @@ export const RiderApplication = () => {
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
+      if (licensePreview) URL.revokeObjectURL(licensePreview);
+      if (orcrPreview) URL.revokeObjectURL(orcrPreview);
     },
-    [preview],
+    [preview, licensePreview, orcrPreview],
   );
 
   // Pick up an admin decision without requiring a manual page reload.
@@ -83,25 +92,40 @@ export const RiderApplication = () => {
     dispatch(getMyRiderApplication());
   };
 
-  const onFileChange = (event) => {
+  const handleImageSelect = (setter, previewSetter, currentPreview) => (event) => {
     const selected = event.target.files?.[0] || null;
-    if (preview) URL.revokeObjectURL(preview);
-    setFile(selected);
-    setPreview(selected ? URL.createObjectURL(selected) : "");
+    if (currentPreview) URL.revokeObjectURL(currentPreview);
+    setter(selected);
+    previewSetter(selected ? URL.createObjectURL(selected) : "");
   };
+
+  const isBicycle = vehicleType === "bicycle";
 
   const onSubmit = async (event) => {
     event.preventDefault();
     if (!file) {
-      toast.error("Please choose a verification photo first.");
+      toast.error("Please upload a selfie / valid ID verification photo.");
+      return;
+    }
+    if (!isBicycle && (!plateNumber.trim() || !licenseNumber.trim())) {
+      toast.error("Please enter your plate number and driver's license number.");
+      return;
+    }
+    if (!isBicycle && (!licenseFile || !orcrFile)) {
+      toast.error("Please upload both your Driver's License and Vehicle OR/CR photos.");
       return;
     }
 
     const result = await dispatch(
       applyForRider({
         contactNumber: contactValue,
+        vehicleType,
+        plateNumber: isBicycle ? "" : plateNumber.trim(),
+        licenseNumber: isBicycle ? "" : licenseNumber.trim(),
         statement,
         file,
+        licenseFile: isBicycle ? null : licenseFile,
+        orcrFile: isBicycle ? null : orcrFile,
       }),
     );
 
@@ -109,6 +133,12 @@ export const RiderApplication = () => {
       toast.success(result.message || "Application submitted.");
       setFile(null);
       setPreview("");
+      setLicenseFile(null);
+      setLicensePreview("");
+      setOrcrFile(null);
+      setOrcrPreview("");
+      setPlateNumber("");
+      setLicenseNumber("");
       setStatement("");
       refresh();
     } else {
@@ -221,18 +251,66 @@ export const RiderApplication = () => {
               </p>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-700">
-                Mobile number
-              </label>
-              <input
-                type="tel"
-                value={contactValue}
-                onChange={(event) => setContactNumber(event.target.value)}
-                placeholder="09XXXXXXXXX"
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">
+                  Mobile number <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="tel"
+                  value={contactValue}
+                  onChange={(event) => setContactNumber(event.target.value)}
+                  placeholder="09XXXXXXXXX"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">
+                  Vehicle type <span className="text-red-600">*</span>
+                </label>
+                <select
+                  value={vehicleType}
+                  onChange={(event) => setVehicleType(event.target.value)}
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                >
+                  <option value="motorcycle">Motorcycle</option>
+                  <option value="car">Car / Sedan</option>
+                  <option value="van">Van / MPV</option>
+                  <option value="bicycle">Bicycle / E-Bike</option>
+                </select>
+              </div>
             </div>
+
+            {!isBicycle && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-zinc-700">
+                    Plate number <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={plateNumber}
+                    onChange={(event) => setPlateNumber(event.target.value.toUpperCase())}
+                    placeholder="e.g. ABC 1234"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm uppercase focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-zinc-700">
+                    Driver&apos;s license number <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={licenseNumber}
+                    onChange={(event) => setLicenseNumber(event.target.value.toUpperCase())}
+                    placeholder="e.g. N01-12-345678"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm uppercase focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900"
+                  />
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="mb-1 block text-xs font-medium text-zinc-700">
@@ -248,27 +326,85 @@ export const RiderApplication = () => {
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-700">
-                Verification photo <span className="text-red-600">*</span>
-              </label>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={onFileChange}
-                className="w-full text-xs text-zinc-600 file:mr-3 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-50"
-              />
-              {preview && (
-                <div className="mt-3 flex items-center gap-3">
-                  <img
-                    src={preview}
-                    alt="Verification preview"
-                    className="h-20 w-20 rounded border border-zinc-200 object-cover"
-                  />
-                  <p className="text-[11px] text-zinc-500">
-                    Make sure your face or valid ID is clear and well-lit.
-                  </p>
-                </div>
+            <div className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50/60 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+                Required documents
+              </p>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">
+                  Selfie / Valid ID verification photo <span className="text-red-600">*</span>
+                </label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleImageSelect(setFile, setPreview, preview)}
+                  className="w-full text-xs text-zinc-600 file:mr-3 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-50"
+                />
+                {preview && (
+                  <div className="mt-2 flex items-center gap-3">
+                    <img
+                      src={preview}
+                      alt="Verification preview"
+                      className="h-16 w-16 rounded border border-zinc-200 object-cover"
+                    />
+                    <p className="text-[11px] text-zinc-500">
+                      Make sure your face or valid ID is clear and well-lit.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {!isBicycle && (
+                <>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      Driver&apos;s License photo <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleImageSelect(setLicenseFile, setLicensePreview, licensePreview)}
+                      className="w-full text-xs text-zinc-600 file:mr-3 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-50"
+                    />
+                    {licensePreview && (
+                      <div className="mt-2 flex items-center gap-3">
+                        <img
+                          src={licensePreview}
+                          alt="Driver's license preview"
+                          className="h-16 w-24 rounded border border-zinc-200 object-cover"
+                        />
+                        <p className="text-[11px] text-zinc-500">
+                          Ensure your license number and expiration date are readable.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">
+                      Vehicle OR/CR photo <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleImageSelect(setOrcrFile, setOrcrPreview, orcrPreview)}
+                      className="w-full text-xs text-zinc-600 file:mr-3 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-50"
+                    />
+                    {orcrPreview && (
+                      <div className="mt-2 flex items-center gap-3">
+                        <img
+                          src={orcrPreview}
+                          alt="OR/CR preview"
+                          className="h-16 w-24 rounded border border-zinc-200 object-cover"
+                        />
+                        <p className="text-[11px] text-zinc-500">
+                          Upload a clear photo of your Official Receipt / Certificate of Registration.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
             </div>
 

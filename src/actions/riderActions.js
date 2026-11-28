@@ -197,11 +197,25 @@ export const getMyRiderApplication = () => async (dispatch, getState) => {
   }
 };
 
-export const applyForRider = ({ contactNumber, statement, file }) => async (dispatch) => {
+export const applyForRider = ({
+  contactNumber,
+  vehicleType,
+  plateNumber,
+  licenseNumber,
+  statement,
+  file,
+  licenseFile,
+  orcrFile,
+}) => async (dispatch) => {
   const formData = new FormData();
   formData.append("contactNumber", contactNumber || "");
+  formData.append("vehicleType", vehicleType || "");
+  formData.append("plateNumber", plateNumber || "");
+  formData.append("licenseNumber", licenseNumber || "");
   formData.append("statement", statement || "");
   if (file) formData.append("verification", file);
+  if (licenseFile) formData.append("license", licenseFile);
+  if (orcrFile) formData.append("orcr", orcrFile);
 
   try {
     dispatch({ type: RIDER_APPLICATION_REQUEST });

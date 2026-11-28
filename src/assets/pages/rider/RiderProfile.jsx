@@ -38,6 +38,8 @@ export const RiderProfile = () => {
 
   const [photo, setPhoto] = useState(null);
   const [preview, setPreview] = useState("");
+  const [zoomImage, setZoomImage] = useState(null);
+  const riderApp = profile?.riderApplication || user?.riderApplication || {};
 
   const {
     register: registerProfile,
@@ -330,6 +332,100 @@ export const RiderProfile = () => {
           </div>
         </form>
       </section>
+
+      <section className="rounded-xl border border-zinc-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
+          <div>
+            <h2 className="text-sm font-semibold text-zinc-900">Rider Documents &amp; Vehicle</h2>
+            <p className="mt-0.5 text-[11px] text-zinc-500">
+              Verified registration details submitted with your rider application (read-only).
+            </p>
+          </div>
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+            Verified
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 sm:grid-cols-3 text-xs">
+          <div>
+            <span className="text-zinc-500">Vehicle type:</span>{" "}
+            <span className="font-semibold capitalize text-zinc-900">
+              {riderApp.vehicleType || "—"}
+            </span>
+          </div>
+          <div>
+            <span className="text-zinc-500">Plate number:</span>{" "}
+            <span className="font-mono font-semibold text-zinc-900">
+              {riderApp.plateNumber || "N/A"}
+            </span>
+          </div>
+          <div>
+            <span className="text-zinc-500">Driver&apos;s license:</span>{" "}
+            <span className="font-mono font-semibold text-zinc-900">
+              {riderApp.licenseNumber || "N/A"}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {[
+            { label: "Selfie / Valid ID", url: riderApp.verificationImage?.url },
+            { label: "Driver's License", url: riderApp.licenseImage?.url },
+            { label: "Vehicle OR/CR", url: riderApp.orcrImage?.url },
+          ].map((doc) => (
+            <div
+              key={doc.label}
+              className="overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50"
+            >
+              <p className="border-b border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700">
+                {doc.label}
+              </p>
+              {doc.url ? (
+                <button
+                  type="button"
+                  onClick={() => setZoomImage({ url: doc.url, label: doc.label })}
+                  className="block w-full cursor-zoom-in"
+                >
+                  <img
+                    src={doc.url}
+                    alt={doc.label}
+                    className="h-32 w-full object-cover transition-transform hover:scale-105"
+                  />
+                </button>
+              ) : (
+                <div className="flex h-32 items-center justify-center text-[11px] text-zinc-400">
+                  Not provided
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {zoomImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setZoomImage(null)}
+        >
+          <div className="relative max-h-[90vh] max-w-4xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setZoomImage(null)}
+              className="absolute -top-9 right-0 text-sm font-semibold text-white hover:text-zinc-300 cursor-pointer"
+            >
+              Close ×
+            </button>
+            <img
+              src={zoomImage.url}
+              alt={zoomImage.label}
+              className="max-h-[85vh] rounded-lg object-contain shadow-2xl"
+            />
+            <p className="mt-2 text-center text-xs font-medium text-white/90">
+              {zoomImage.label}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
