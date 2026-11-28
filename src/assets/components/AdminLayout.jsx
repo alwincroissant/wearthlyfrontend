@@ -341,27 +341,51 @@ export const AdminLayout = ({
 
         {/* Bottom Sidebar: User Switcher & Storefront */}
         <div className="p-2 border-t border-zinc-200 bg-zinc-50/60 space-y-2">
-          {/* Storefront Link */}
-          <Link
-            to={footerLink.to}
-            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer border border-zinc-200/80 bg-white shadow-2xs ${
-              isCollapsed ? "justify-center px-0" : ""
-            }`}
-            title={footerLink.title}
-          >
-            <svg
-              className="w-3.5 h-3.5 text-zinc-500 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
+          {/* Footer Action / Storefront Link */}
+          {footerLink.action === "logout" ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer border border-zinc-200/80 bg-white shadow-2xs ${
+                isCollapsed ? "justify-center px-0" : ""
+              }`}
+              title={footerLink.title || "Log out"}
             >
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              <polyline points="10 17 15 12 10 7" />
-              <line x1="15" y1="12" x2="3" y2="12" />
-            </svg>
-            {!isCollapsed && <span className="truncate">{footerLink.label}</span>}
-          </Link>
+              <svg
+                className="w-3.5 h-3.5 text-zinc-500 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              {!isCollapsed && <span className="truncate">{footerLink.label}</span>}
+            </button>
+          ) : (
+            <Link
+              to={footerLink.to}
+              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer border border-zinc-200/80 bg-white shadow-2xs ${
+                isCollapsed ? "justify-center px-0" : ""
+              }`}
+              title={footerLink.title}
+            >
+              <svg
+                className="w-3.5 h-3.5 text-zinc-500 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+              </svg>
+              {!isCollapsed && <span className="truncate">{footerLink.label}</span>}
+            </Link>
+          )}
 
           {/* Staff User Card */}
           <div

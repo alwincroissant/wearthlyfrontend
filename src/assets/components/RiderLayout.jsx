@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-import { useSelector } from "react-redux";
 import { AdminLayout } from "./AdminLayout";
 
 const iconClass = "w-4 h-4 shrink-0";
@@ -34,62 +32,17 @@ const navItems = [
   { id: "profile", group: "Account", label: "Personal profile", to: "/rider/profile", icon: userIcon },
 ];
 
-export const RiderLayout = () => {
-  const { orders = [] } = useSelector((state) => state.riderOrders);
-
-  const riderNotifications = useMemo(() => {
-    const items = [];
-    orders.forEach((order) => {
-      if (
-        order.orderStatus === "processing" &&
-        order.shipmentProof?.status === "rejected"
-      ) {
-        items.push({
-          id: `rej-${order._id}`,
-          title: `Pickup photo rejected · ${order.orderNumber}`,
-          detail: order.shipmentProof?.note || "Please upload a clearer pickup evidence photo.",
-          time: "Action needed",
-          unread: true,
-        });
-      } else if (
-        order.orderStatus === "processing" &&
-        (!order.shipmentProof?.status || order.shipmentProof?.status === "not_uploaded")
-      ) {
-        items.push({
-          id: `pickup-${order._id}`,
-          title: `Pickup assigned · ${order.orderNumber}`,
-          detail: "Pick up the parcel and upload pickup evidence.",
-          time: "Pending pickup",
-          unread: true,
-        });
-      } else if (order.orderStatus === "shipped") {
-        items.push({
-          id: `ship-${order._id}`,
-          title: `Out for delivery · ${order.orderNumber}`,
-          detail: "Deliver to customer and upload proof of delivery.",
-          time: "In transit",
-          unread: true,
-        });
-      }
-    });
-    return items.slice(0, 8);
-  }, [orders]);
-
-  return (
-    <AdminLayout
-      basePath="/rider"
-      brandLabel="Rider Operations"
-      storeLabel="Wearthly Rider"
-      navItems={navItems}
-      notifications={riderNotifications}
-      notificationsTitle="Rider Alerts"
-      notificationsSubtitle="Active delivery tasks"
-      headerLink={{ to: "/rider/profile", label: "Profile" }}
-      footerLink={{
-        to: "/rider/profile",
-        label: "Personal profile",
-        title: "Edit your personal details",
-      }}
-    />
-  );
-};
+export const RiderLayout = () => (
+  <AdminLayout
+    basePath="/rider"
+    brandLabel="Rider Operations"
+    storeLabel="Wearthly Rider"
+    navItems={navItems}
+    headerLink={{ to: "/rider/profile", label: "Profile" }}
+    footerLink={{
+      action: "logout",
+      label: "Log out",
+      title: "Log out of your rider account",
+    }}
+  />
+);

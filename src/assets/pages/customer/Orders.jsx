@@ -82,6 +82,7 @@ export const Orders = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [cancellingId, setCancellingId] = useState(null);
+  const [viewProofImage, setViewProofImage] = useState(null);
 
   const { loading, orders = [], error } = useSelector((state) => state.myOrders);
   const {
@@ -511,11 +512,23 @@ export const Orders = () => {
                   activeOrder.shipmentProof?.status === "pending_review") &&
                 activeOrder.shipmentProof?.image?.url ? (
                   <div className="flex items-start gap-3">
-                    <img
-                      src={activeOrder.shipmentProof.image.url}
-                      alt="Rider pickup evidence"
-                      className="h-20 w-20 shrink-0 rounded border border-zinc-200 object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setViewProofImage({
+                          url: activeOrder.shipmentProof.image.url,
+                          title: `Pickup evidence · ${activeOrder.orderNumber}`,
+                        })
+                      }
+                      className="group relative h-20 w-20 shrink-0 overflow-hidden rounded border border-zinc-200 transition-colors hover:border-emerald-400 cursor-pointer"
+                      title="Click to view full photo"
+                    >
+                      <img
+                        src={activeOrder.shipmentProof.image.url}
+                        alt="Rider pickup evidence"
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-zinc-900">
                         {activeOrder.shipmentProof.status === "approved"
@@ -528,6 +541,18 @@ export const Orders = () => {
                           ? ` · Verified ${fmtDateTime(activeOrder.shipmentProof?.reviewedAt)}`
                           : " · Awaiting admin verification"}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setViewProofImage({
+                            url: activeOrder.shipmentProof.image.url,
+                            title: `Pickup evidence · ${activeOrder.orderNumber}`,
+                          })
+                        }
+                        className="mt-1.5 text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                      >
+                        View full photo
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -540,11 +565,23 @@ export const Orders = () => {
 
                 {activeOrder.deliveryProof?.image?.url && (
                   <div className="flex items-start gap-3 border-t border-zinc-200 pt-3">
-                    <img
-                      src={activeOrder.deliveryProof.image.url}
-                      alt="Proof of delivery"
-                      className="h-20 w-20 shrink-0 rounded border border-zinc-200 object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setViewProofImage({
+                          url: activeOrder.deliveryProof.image.url,
+                          title: `Proof of delivery · ${activeOrder.orderNumber}`,
+                        })
+                      }
+                      className="group relative h-20 w-20 shrink-0 overflow-hidden rounded border border-zinc-200 transition-colors hover:border-emerald-400 cursor-pointer"
+                      title="Click to view full photo"
+                    >
+                      <img
+                        src={activeOrder.deliveryProof.image.url}
+                        alt="Proof of delivery"
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-zinc-900">Proof of delivery</p>
                       <p className="mt-1 text-[11px] text-zinc-500">
@@ -553,6 +590,18 @@ export const Orders = () => {
                           activeOrder.deliveryProof?.deliveredAt || activeOrder.deliveredAt,
                         )}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setViewProofImage({
+                            url: activeOrder.deliveryProof.image.url,
+                            title: `Proof of delivery · ${activeOrder.orderNumber}`,
+                          })
+                        }
+                        className="mt-1.5 text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                      >
+                        View full photo
+                      </button>
                     </div>
                   </div>
                 )}
@@ -598,6 +647,37 @@ export const Orders = () => {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {viewProofImage && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setViewProofImage(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-xl bg-white p-3 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 pb-3">
+              <p className="text-sm font-bold text-zinc-900">{viewProofImage.title}</p>
+              <button
+                type="button"
+                onClick={() => setViewProofImage(null)}
+                className="text-xl text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                aria-label="Close photo"
+              >
+                ×
+              </button>
+            </div>
+            <img
+              src={viewProofImage.url}
+              alt={viewProofImage.title}
+              className="max-h-[75vh] w-full rounded-lg object-contain"
+            />
           </div>
         </div>
       )}
