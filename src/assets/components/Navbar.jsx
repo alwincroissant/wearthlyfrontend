@@ -688,29 +688,6 @@ export const Navbar = ({ currentPage }) => {
           Shop
         </Link>
         <Link
-          to="/cart"
-          className={`px-2.5 py-1 rounded whitespace-nowrap flex items-center gap-1 ${
-            activePage === "cart"
-              ? overDark
-                ? "bg-white/20 text-white font-semibold"
-                : "bg-white text-zinc-900 font-semibold shadow-xs"
-              : overDark
-              ? "text-white/70"
-              : "text-zinc-600"
-          }`}
-        >
-          <span>Cart</span>
-          {cartCount > 0 && (
-            <span
-              className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                overDark ? "bg-emerald-500/20 text-emerald-200" : "bg-emerald-100 text-emerald-800"
-              }`}
-            >
-              {cartCount}
-            </span>
-          )}
-        </Link>
-        <Link
           to="/orders"
           className={`px-2.5 py-1 rounded whitespace-nowrap ${
             activePage === "orders"
