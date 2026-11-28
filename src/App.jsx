@@ -33,6 +33,7 @@ import { AdminStoreSettings } from "./assets/pages/admin/AdminStoreSettings";
 import { AdminCustomers } from "./assets/pages/admin/AdminCustomers";
 import ProtectedRoute from "./assets/components/ProtectedRoute";
 import { RiderDashboard } from "./assets/pages/rider/RiderDashboard";
+import { RiderOverview } from "./assets/pages/rider/RiderOverview";
 import { RiderProfile } from "./assets/pages/rider/RiderProfile";
 import { RiderApplication } from "./assets/pages/rider/RiderApplication";
 import { LOGOUT_SUCCESS } from "./constants/userConstants";
@@ -151,7 +152,8 @@ function App() {
               path="/rider"
               element={<Navigate to="/rider/dashboard" replace />}
             />
-            <Route path="/rider/dashboard" element={<RiderDashboard />} />
+            <Route path="/rider/dashboard" element={<RiderOverview />} />
+            <Route path="/rider/deliveries" element={<RiderDashboard />} />
             <Route path="/rider/profile" element={<RiderProfile />} />
           </Route>
 

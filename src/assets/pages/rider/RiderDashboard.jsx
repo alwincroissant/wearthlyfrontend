@@ -157,29 +157,6 @@ export const RiderDashboard = () => {
       </button>
     ) : null;
 
-  const summaryCards = [
-    {
-      label: "To pick up",
-      value: orders.filter((order) =>
-        ["processing", "ready_for_pickup"].includes(order.orderStatus),
-      ).length,
-    },
-    {
-      label: "On the way",
-      value: orders.filter((order) => order.orderStatus === "shipped").length,
-    },
-    {
-      label: "Delivered",
-      value: orders.filter((order) => order.orderStatus === "completed").length,
-    },
-    {
-      label: "Pickup proof rejected",
-      value: orders.filter((order) => order.shipmentProof?.status === "rejected")
-        .length,
-      alert: true,
-    },
-  ];
-
   return (
     <div className="space-y-8 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
@@ -224,34 +201,6 @@ export const RiderDashboard = () => {
           </button>
         </div>
       )}
-
-      <section className="space-y-3">
-        <div className="pb-2 border-b border-zinc-900">
-          <span className="text-[11px] font-medium text-emerald-700 block">
-            At a glance
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight">
-            Rider snapshot
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 border border-zinc-200 bg-white divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 lg:grid-cols-4">
-          {summaryCards.map((card) => (
-            <div key={card.label} className="px-4 py-3">
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                {card.label}
-              </span>
-              <span
-                className={`mt-1 block text-xl font-bold ${
-                  card.alert && card.value ? "text-red-700" : "text-zinc-900"
-                }`}
-              >
-                {card.value}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-zinc-900">

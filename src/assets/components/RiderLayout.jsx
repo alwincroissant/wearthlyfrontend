@@ -2,6 +2,15 @@ import { AdminLayout } from "./AdminLayout";
 
 const iconClass = "w-4 h-4 shrink-0";
 
+const dashboardIcon = (
+  <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="3" width="7" height="7" />
+    <rect x="14" y="3" width="7" height="7" />
+    <rect x="14" y="14" width="7" height="7" />
+    <rect x="3" y="14" width="7" height="7" />
+  </svg>
+);
+
 const packageIcon = (
   <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -18,7 +27,8 @@ const userIcon = (
 );
 
 const navItems = [
-  { id: "dashboard", group: "Deliveries", label: "All deliveries", to: "/rider/dashboard", icon: packageIcon },
+  { id: "dashboard", group: "Operations", label: "Dashboard", to: "/rider/dashboard", icon: dashboardIcon },
+  { id: "deliveries", group: "Operations", label: "All deliveries", to: "/rider/deliveries", icon: packageIcon },
   { id: "profile", group: "Account", label: "Personal profile", to: "/rider/profile", icon: userIcon },
 ];
 
