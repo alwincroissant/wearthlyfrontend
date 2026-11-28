@@ -166,25 +166,25 @@ export const About = () => {
 
             <div className="grid sm:grid-cols-2 gap-x-8 gap-y-8">
               <div className="space-y-2 border-t-2 border-zinc-900 pt-4">
-                <p className="font-semibold text-zinc-900 text-base sm:text-lg tracking-wide">Custom Textile Weights</p>
+                <h3 className="font-semibold text-zinc-900 text-lg sm:text-xl tracking-wide">Custom Textile Weights</h3>
                 <p className="text-sm sm:text-base text-zinc-600 font-normal leading-relaxed">
                   We reduce fabric waste, reimagine materials, and give clothes a new purpose wherever we can.
                 </p>
               </div>
               <div className="space-y-2 border-t-2 border-zinc-900 pt-4">
-                <p className="font-semibold text-zinc-900 text-base sm:text-lg tracking-wide">Global Runway Pedigree</p>
+                <h3 className="font-semibold text-zinc-900 text-lg sm:text-xl tracking-wide">Global Runway Pedigree</h3>
                 <p className="text-sm sm:text-base text-zinc-600 font-normal leading-relaxed">
                   We make sustainability feel practical, welcoming, and easy to bring into everyday life.
                 </p>
               </div>
               <div className="space-y-2 border-t-2 border-zinc-900 pt-4">
-                <p className="font-semibold text-zinc-900 text-base sm:text-lg tracking-wide">Mindful Batching</p>
+                <h3 className="font-semibold text-zinc-900 text-lg sm:text-xl tracking-wide">Mindful Batching</h3>
                 <p className="text-sm sm:text-base text-zinc-600 font-normal leading-relaxed">
                   Limited production runs that curtail overstocking, honor ethical craftsmanship, and preserve collector uniqueness.
                 </p>
               </div>
               <div className="space-y-2 border-t-2 border-zinc-900 pt-4">
-                <p className="font-semibold text-zinc-900 text-base sm:text-lg tracking-wide">Express Delivery</p>
+                <h3 className="font-semibold text-zinc-900 text-lg sm:text-xl tracking-wide">Express Delivery</h3>
                 <p className="text-sm sm:text-base text-zinc-600 font-normal leading-relaxed">
                   Same-week dispatch throughout the Philippine archipelago and expedited global express handling.
                 </p>
