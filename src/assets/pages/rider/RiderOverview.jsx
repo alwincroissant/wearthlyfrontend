@@ -8,8 +8,7 @@ import { adminDataGridSx } from "../../../utils/adminDataGridTheme";
 const money = (value) =>
   `₱${Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
 
-const isPickupPhase = (order) =>
-  ["processing", "ready_for_pickup"].includes(order?.orderStatus);
+const isPickupPhase = (order) => order?.orderStatus === "processing";
 
 const isCodUnpaid = (order) =>
   ["cod", "cash_on_delivery", "cash_on_releasing"].includes(

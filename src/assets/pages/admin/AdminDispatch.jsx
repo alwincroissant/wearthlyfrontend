@@ -102,10 +102,9 @@ const orderRiderId = (order) => {
 };
 
 const isAssignable = (order) =>
-  ["processing", "ready_for_pickup", "shipped"].includes(order?.orderStatus);
+  ["processing", "shipped"].includes(order?.orderStatus);
 
-const isPickupPhase = (order) =>
-  ["processing", "ready_for_pickup"].includes(order?.orderStatus);
+const isPickupPhase = (order) => order?.orderStatus === "processing";
 
 const isCodUnpaid = (order) =>
   ["cod", "cash_on_delivery", "cash_on_releasing"].includes(

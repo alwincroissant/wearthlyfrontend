@@ -34,8 +34,7 @@ const statusLabel = (value) =>
 
 const statusCopy = {
   pending: "Your order is waiting for payment confirmation.",
-  processing: "Your order is packed and being prepared for rider pickup.",
-  ready_for_pickup: "Your order is packed and ready for pickup.",
+  processing: "Your order has been acknowledged and packed, and is waiting for rider pickup.",
   shipped:
     "Your rider has picked up the parcel, Wearthly verified the pickup evidence, and it is on the way to you.",
   completed: "Your order was delivered. Proof of delivery is available below.",

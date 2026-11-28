@@ -7,7 +7,6 @@ const API = import.meta.env.VITE_API;
 const statusOptions = [
   ["pending", "Pending"],
   ["processing", "Processing"],
-  ["ready_for_pickup", "Ready for pickup"],
   ["shipped", "Shipped"],
   ["completed", "Delivered"],
   ["canceled", "Canceled"],

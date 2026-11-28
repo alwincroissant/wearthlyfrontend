@@ -41,7 +41,7 @@ export const RiderLayout = () => {
     const items = [];
     orders.forEach((order) => {
       if (
-        ["processing", "ready_for_pickup"].includes(order.orderStatus) &&
+        order.orderStatus === "processing" &&
         order.shipmentProof?.status === "rejected"
       ) {
         items.push({
@@ -52,7 +52,7 @@ export const RiderLayout = () => {
           unread: true,
         });
       } else if (
-        ["processing", "ready_for_pickup"].includes(order.orderStatus) &&
+        order.orderStatus === "processing" &&
         (!order.shipmentProof?.status || order.shipmentProof?.status === "not_uploaded")
       ) {
         items.push({

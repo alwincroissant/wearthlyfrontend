@@ -32,8 +32,7 @@ const statusLabel = (value) =>
         .replaceAll("_", " ")
         .replace(/\b\w/g, (letter) => letter.toUpperCase()) || "—";
 
-const isPickupPhase = (order) =>
-  ["processing", "ready_for_pickup"].includes(order?.orderStatus);
+const isPickupPhase = (order) => order?.orderStatus === "processing";
 
 const isCodUnpaid = (order) =>
   ["cod", "cash_on_delivery", "cash_on_releasing"].includes(
