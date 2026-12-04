@@ -360,7 +360,7 @@ export const Homepage = ({ onNavigate }) => {
                     The Wearthly Journal • Vol. 01
                   </span>
                   <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white leading-tight font-display">
-                    Keep moving. Stay grounded.
+                    COMFORT THAT DOESN&apos;T COST THE PLANET
                   </h2>
                 </div>
 

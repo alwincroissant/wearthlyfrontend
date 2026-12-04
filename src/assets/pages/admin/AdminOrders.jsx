@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
+import { toast } from "react-toastify";
 import { getAdminOrders, updateOrderStatus } from "../../../actions/orderActions";
 
 const API = import.meta.env.VITE_API;
@@ -27,10 +29,34 @@ export const AdminOrders = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState("");
   const [actionError, setActionError] = useState("");
+  const [reviewingProof, setReviewingProof] = useState(false);
 
   useEffect(() => {
     dispatch(getAdminOrders());
   }, [dispatch]);
+
+  const handleReviewPaymentProof = async (decision) => {
+    if (!selectedOrder) return;
+    setReviewingProof(true);
+    try {
+      const { data } = await axios.put(
+        `${API}/admin/order/${selectedOrder._id}/payment-proof`,
+        { decision },
+        { withCredentials: true },
+      );
+      toast.success(
+        data?.message || (decision === "approve" ? "QR payment approved." : "QR payment rejected."),
+      );
+      if (data?.order) {
+        setSelectedOrder(data.order);
+      }
+      dispatch(getAdminOrders());
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to update payment proof status.");
+    } finally {
+      setReviewingProof(false);
+    }
+  };
 
   const showDetails = (order) => {
     setActionError("");
@@ -165,6 +191,63 @@ export const AdminOrders = () => {
                 </div>
                 {["completed", "canceled"].includes(selectedOrder.orderStatus) && (
                   <p className="text-xs text-emerald-800 mt-2">This order is {selectedOrder.orderStatus === "completed" ? "delivered" : "canceled"} and can no longer be changed.</p>
+                )}
+              </section>
+              <section>
+                <h3 className="text-xs uppercase tracking-wider font-bold text-zinc-500 mb-2">Payment</h3>
+                <p className="text-xs text-zinc-700">
+                  Method:{" "}
+                  <span className="font-semibold">
+                    {selectedOrder.paymentMethod === "qr_payment"
+                      ? "QR / Online Payment"
+                      : selectedOrder.paymentMethod}
+                  </span>
+                  {" · "}
+                  Status:{" "}
+                  <span className="font-semibold capitalize">
+                    {selectedOrder.paymentStatus || "pending"}
+                  </span>
+                </p>
+                {selectedOrder.paymentMethod === "qr_payment" && selectedOrder.paymentProof?.url && (
+                  <div className="mt-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-zinc-800">
+                        QR Payment Proof (
+                        {selectedOrder.paymentProof.status?.replace(/_/g, " ") || "pending review"})
+                      </span>
+                      <a
+                        href={selectedOrder.paymentProof.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs font-semibold text-emerald-700 hover:underline"
+                      >
+                        Open full image
+                      </a>
+                    </div>
+                    <img
+                      src={selectedOrder.paymentProof.url}
+                      alt="Customer QR payment proof"
+                      className="max-h-64 w-auto rounded border border-zinc-200 object-contain bg-white"
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleReviewPaymentProof("approve")}
+                        disabled={reviewingProof || selectedOrder.paymentProof.status === "approved"}
+                        className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-40 cursor-pointer"
+                      >
+                        {reviewingProof ? "Saving..." : "Approve Payment"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleReviewPaymentProof("reject")}
+                        disabled={reviewingProof || selectedOrder.paymentProof.status === "rejected"}
+                        className="rounded border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-40 cursor-pointer"
+                      >
+                        Reject Payment
+                      </button>
+                    </div>
+                  </div>
                 )}
               </section>
               <section>

@@ -33,6 +33,15 @@ const fileSchema = (maxSizeMB, isRequired = false) =>
       return file ? file.size <= maxSizeMB * 1024 * 1024 : true;
     });
 
+export const strongPasswordSchema = yup
+  .string()
+  .required("Password is required")
+  .min(8, "At least 8 characters is required")
+  .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
+  .matches(/[a-z]/, "Password must contain at least one lowercase letter")
+  .matches(/[0-9]/, "Password must contain at least one number")
+  .matches(/[^A-Za-z0-9]/, "Password must contain at least one special character");
+
 const registerSchema = yup.object({
   profilePicture: fileSchema(2, false),
   firstName: yup.string().trim().required("First name is required"),
@@ -48,10 +57,7 @@ const registerSchema = yup.object({
     .trim()
     .required("Email is required")
     .email("Invalid email address"),
-  password: yup
-    .string()
-    .required("Password is required")
-    .min(8, "At least 8 characters is required"),
+  password: strongPasswordSchema,
   confirmPassword: yup
     .string()
     .required("Confirm password is required")

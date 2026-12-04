@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import axios from "axios";
 import { toast } from "react-toastify";
 import registerSchema from "../schema/registerSchema.js";
+import PasswordStrengthChecklist from "../components/PasswordStrengthChecklist.jsx";
 import { LOGIN_SUCCESS } from "../../constants/userConstants";
 import { markLoggedIn } from "../../actions/userActions";
 
@@ -25,6 +26,7 @@ export const Register = () => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm({ resolver: yupResolver(registerSchema), mode: "onTouched" });
 
@@ -136,6 +138,7 @@ export const Register = () => {
               {field("password", "Password", "password")}
               {field("confirmPassword", "Confirm password", "password")}
             </div>
+            <PasswordStrengthChecklist password={watch("password")} />
             <div>
               <label className="flex items-start gap-2 text-xs text-zinc-600 cursor-pointer">
                 <input

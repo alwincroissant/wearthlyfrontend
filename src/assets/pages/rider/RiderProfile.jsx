@@ -5,15 +5,14 @@ import * as yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { profileInfoSchema } from "../../schema/profileSchema";
+import { strongPasswordSchema } from "../../schema/registerSchema";
+import PasswordStrengthChecklist from "../../components/PasswordStrengthChecklist";
 import { changePassword, getProfile, updateProfile } from "../../../actions/profileActions";
 import { getProfilePictureUrl } from "../../../utils/profilePicture";
 
 const passwordSchema = yup.object({
   currentPassword: yup.string().required("Current password is required"),
-  newPassword: yup
-    .string()
-    .min(8, "Use at least 8 characters")
-    .required("New password is required"),
+  newPassword: strongPasswordSchema,
   confirmPassword: yup
     .string()
     .oneOf([yup.ref("newPassword")], "Passwords do not match")
@@ -59,6 +58,7 @@ export const RiderProfile = () => {
     register: registerPassword,
     handleSubmit: handlePasswordSubmit,
     reset: resetPassword,
+    watch: watchPassword,
     formState: { errors: passwordErrors },
   } = useForm({
     resolver: yupResolver(passwordSchema),
@@ -301,6 +301,7 @@ export const RiderProfile = () => {
                   {passwordErrors.newPassword.message}
                 </p>
               )}
+              <PasswordStrengthChecklist password={watchPassword("newPassword")} />
             </div>
             <div>
               <label className={labelClass} htmlFor="confirm-password">

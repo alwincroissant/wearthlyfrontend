@@ -15,6 +15,10 @@ export const ConfirmOrder = () => {
   const { cartItems = [], shippingInfo } = useSelector((state) => state.cart);
   const { loading, success, results, error } = useSelector((state) => state.checkout);
   const [agreedTerms, setAgreedTerms] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentProof, setPaymentProof] = useState("");
+  const [paymentProofName, setPaymentProofName] = useState("");
+  const [showQrModal, setShowQrModal] = useState(false);
   const notified = useRef(false);
   const selectedItems = useMemo(() => cartItems.filter((item) => item.selected), [cartItems]);
   const shippingFee = shippingInfo?.fulfillmentMethod === "delivery" ? 350 : 0;
@@ -75,12 +79,35 @@ export const ConfirmOrder = () => {
     success,
   ]);
 
+  const handleProofUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file (PNG, JPG, etc.).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Screenshot must be 5 MB or smaller.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPaymentProof(String(reader.result || ""));
+      setPaymentProofName(file.name);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const placeOrder = () => {
     if (!shippingInfo || (requiresDeliveryAddress && !hasCompleteDeliveryAddress)) {
       toast.warning(
         `Please complete your delivery details before placing the order. ${missingDeliveryMessage}`.trim(),
       );
       navigate("/checkout/shipping", { replace: true });
+      return;
+    }
+    if (paymentMethod === "qr_payment" && !paymentProof) {
+      toast.warning("Please upload your QR payment screenshot before placing the order.");
       return;
     }
     if (!agreedTerms) {
@@ -97,8 +124,9 @@ export const ConfirmOrder = () => {
           purchaseMethod: "cash",
         })),
         shippingInfo,
-        paymentMethod: "cod",
+        paymentMethod,
         paymentDetails: {},
+        ...(paymentMethod === "qr_payment" ? { paymentProof } : {}),
       }),
     );
   };
@@ -218,13 +246,19 @@ export const ConfirmOrder = () => {
                 Payment method
               </h2>
 
-              <label className="flex items-start gap-3 rounded-lg border border-emerald-600 bg-emerald-50/40 p-4 cursor-default">
+              <label
+                className={`flex items-start gap-3 rounded-lg border p-4 cursor-pointer transition-colors ${
+                  paymentMethod === "cod"
+                    ? "border-emerald-600 bg-emerald-50/40"
+                    : "border-zinc-200 bg-white hover:border-zinc-300"
+                }`}
+              >
                 <input
                   type="radio"
                   name="paymentMethod"
                   value="cod"
-                  checked
-                  readOnly
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
                   className="mt-0.5 accent-emerald-600"
                 />
                 <span className="min-w-0">
@@ -234,6 +268,135 @@ export const ConfirmOrder = () => {
                   </span>
                 </span>
               </label>
+
+              <label
+                className={`flex items-start gap-3 rounded-lg border p-4 cursor-pointer transition-colors ${
+                  paymentMethod === "qr_payment"
+                    ? "border-emerald-600 bg-emerald-50/40"
+                    : "border-zinc-200 bg-white hover:border-zinc-300"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="qr_payment"
+                  checked={paymentMethod === "qr_payment"}
+                  onChange={() => setPaymentMethod("qr_payment")}
+                  className="mt-0.5 accent-emerald-600"
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-zinc-900">
+                    QR / Online Payment
+                  </span>
+                  <span className="block text-xs text-zinc-500 mt-0.5 leading-relaxed">
+                    Scan our QR code to pay via GCash, Maya, or bank app, then upload your payment
+                    screenshot for admin verification.
+                  </span>
+                </span>
+              </label>
+
+              {paymentMethod === "qr_payment" && (
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-4 space-y-4">
+                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <div className="shrink-0 flex flex-col items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowQrModal(true)}
+                        className="rounded-lg border border-zinc-200 bg-white p-3 hover:border-emerald-500 transition-colors cursor-pointer"
+                        title="Click to enlarge QR code"
+                      >
+                        <svg
+                          viewBox="0 0 100 100"
+                          className="h-32 w-32 text-zinc-900"
+                          aria-label="Wearthly QR Payment Code"
+                        >
+                          <rect width="100" height="100" fill="white" />
+                          <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
+                          <rect x="14" y="14" width="10" height="10" fill="currentColor" />
+                          <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
+                          <rect x="76" y="14" width="10" height="10" fill="currentColor" />
+                          <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
+                          <rect x="14" y="76" width="10" height="10" fill="currentColor" />
+                          <rect x="40" y="10" width="6" height="6" fill="currentColor" />
+                          <rect x="52" y="10" width="6" height="6" fill="currentColor" />
+                          <rect x="40" y="22" width="12" height="6" fill="currentColor" />
+                          <rect x="10" y="40" width="6" height="12" fill="currentColor" />
+                          <rect x="24" y="46" width="10" height="6" fill="currentColor" />
+                          <rect x="40" y="40" width="20" height="20" fill="currentColor" />
+                          <rect x="46" y="46" width="8" height="8" fill="white" />
+                          <rect x="68" y="40" width="10" height="6" fill="currentColor" />
+                          <rect x="84" y="40" width="10" height="12" fill="currentColor" />
+                          <rect x="40" y="68" width="6" height="12" fill="currentColor" />
+                          <rect x="54" y="68" width="12" height="6" fill="currentColor" />
+                          <rect x="74" y="68" width="16" height="6" fill="currentColor" />
+                          <rect x="46" y="84" width="14" height="6" fill="currentColor" />
+                          <rect x="68" y="80" width="10" height="10" fill="currentColor" />
+                          <rect x="84" y="84" width="10" height="6" fill="currentColor" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowQrModal(true)}
+                        className="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                      >
+                        View larger QR
+                      </button>
+                    </div>
+                    <div className="space-y-1.5 text-xs text-zinc-600">
+                      <p className="font-semibold text-zinc-900">Scan to Pay: Wearthly Store</p>
+                      <p>
+                        Amount due:{" "}
+                        <span className="font-bold text-emerald-700">{fmt(total)}</span>
+                      </p>
+                      <p className="text-[11px] text-zinc-500 leading-relaxed">
+                        After completing the transfer, attach a clear screenshot of your receipt
+                        below. Orders without proof cannot be submitted.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 border-t border-zinc-200 pt-3">
+                    <label className="block text-xs font-semibold text-zinc-800">
+                      Payment proof screenshot <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleProofUpload}
+                      className="block w-full text-xs text-zinc-600 file:mr-3 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-100 cursor-pointer"
+                    />
+                    {paymentProof ? (
+                      <div className="flex items-center gap-3 rounded-md border border-emerald-200 bg-emerald-50/50 p-2.5">
+                        <img
+                          src={paymentProof}
+                          alt="Payment proof preview"
+                          className="h-14 w-14 rounded object-cover border border-zinc-200"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-medium text-zinc-800">
+                            {paymentProofName || "Payment screenshot attached"}
+                          </p>
+                          <p className="text-[11px] text-emerald-700">Ready for admin review</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPaymentProof("");
+                            setPaymentProofName("");
+                          }}
+                          className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-amber-700">
+                        Please attach your payment screenshot to continue to checkout.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-6 bg-zinc-50">
@@ -260,8 +423,8 @@ export const ConfirmOrder = () => {
                 <button
                   type="button"
                   onClick={placeOrder}
-                  disabled={loading}
-                  className="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors disabled:opacity-60 cursor-pointer"
+                  disabled={loading || (paymentMethod === "qr_payment" && !paymentProof)}
+                  className="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {loading ? "Processing..." : "Place order"}
                 </button>
@@ -332,11 +495,71 @@ export const ConfirmOrder = () => {
 
             <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-3 py-2.5 flex items-center justify-between text-xs">
               <span className="text-zinc-500">Payment method</span>
-              <span className="font-bold text-zinc-900">COD</span>
+              <span className="font-bold text-zinc-900">
+                {paymentMethod === "qr_payment" ? "QR / Online Payment" : "COD"}
+              </span>
             </div>
           </aside>
         </div>
       </main>
+
+      {showQrModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-zinc-900">Wearthly QR Payment</h3>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="text-xs font-semibold text-zinc-500 hover:text-zinc-900 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="mx-auto inline-block rounded-xl border border-zinc-200 bg-white p-4">
+              <svg
+                viewBox="0 0 100 100"
+                className="h-64 w-64 sm:h-72 sm:w-72 text-zinc-900"
+                aria-label="Wearthly QR Payment Code Enlarged"
+              >
+                <rect width="100" height="100" fill="white" />
+                <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
+                <rect x="14" y="14" width="10" height="10" fill="currentColor" />
+                <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
+                <rect x="76" y="14" width="10" height="10" fill="currentColor" />
+                <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
+                <rect x="14" y="76" width="10" height="10" fill="currentColor" />
+                <rect x="40" y="10" width="6" height="6" fill="currentColor" />
+                <rect x="52" y="10" width="6" height="6" fill="currentColor" />
+                <rect x="40" y="22" width="12" height="6" fill="currentColor" />
+                <rect x="10" y="40" width="6" height="12" fill="currentColor" />
+                <rect x="24" y="46" width="10" height="6" fill="currentColor" />
+                <rect x="40" y="40" width="20" height="20" fill="currentColor" />
+                <rect x="46" y="46" width="8" height="8" fill="white" />
+                <rect x="68" y="40" width="10" height="6" fill="currentColor" />
+                <rect x="84" y="40" width="10" height="12" fill="currentColor" />
+                <rect x="40" y="68" width="6" height="12" fill="currentColor" />
+                <rect x="54" y="68" width="12" height="6" fill="currentColor" />
+                <rect x="74" y="68" width="16" height="6" fill="currentColor" />
+                <rect x="46" y="84" width="14" height="6" fill="currentColor" />
+                <rect x="68" y="80" width="10" height="10" fill="currentColor" />
+                <rect x="84" y="84" width="10" height="6" fill="currentColor" />
+              </svg>
+            </div>
+            <p className="text-xs text-zinc-600">
+              Amount due: <span className="font-bold text-emerald-700">{fmt(total)}</span>
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -243,9 +243,19 @@ export const Orders = () => {
                           </span>
                         )}
                       </div>
-                      <span className="whitespace-nowrap text-xs font-semibold">
-                        {fmt(item.price * item.quantity)}
-                      </span>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <span className="whitespace-nowrap text-xs font-semibold">
+                          {fmt(item.price * item.quantity)}
+                        </span>
+                        {["completed", "delivered"].includes(order.orderStatus) && (item.product?._id || item.product) && (
+                          <Link
+                            to={`/product/${item.product?._id || item.product}#reviews`}
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+                          >
+                            Write Review
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   ))}
                   {(order.orderItems || []).length > 3 && (
@@ -437,9 +447,20 @@ export const Orders = () => {
                           </span>
                         )}
                       </div>
-                      <span className="whitespace-nowrap text-xs font-semibold">
-                        {fmt(item.price * item.quantity)}
-                      </span>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <span className="whitespace-nowrap text-xs font-semibold">
+                          {fmt(item.price * item.quantity)}
+                        </span>
+                        {["completed", "delivered"].includes(activeOrder.orderStatus) && (item.product?._id || item.product) && (
+                          <Link
+                            to={`/product/${item.product?._id || item.product}#reviews`}
+                            onClick={() => setSelectedOrder(null)}
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+                          >
+                            Write Review
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
