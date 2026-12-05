@@ -360,7 +360,7 @@ export const Homepage = ({ onNavigate }) => {
                     The Wearthly Journal • Vol. 01
                   </span>
                   <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white leading-tight font-display">
-                    COMFORT THAT DOESN&apos;T COST THE PLANET
+                    COMFORT THAT DOESN&apos;T COST THE EARTH
                   </h2>
                 </div>
 
@@ -745,13 +745,6 @@ const FeaturedProductCarousel = ({
                       <ProductSpotlightImage item={item} />
                     </button>
                   )}
-                  <span
-                    className={`mt-3 text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase line-clamp-1 ${
-                      isActive ? "text-zinc-900" : "text-zinc-400"
-                    }`}
-                  >
-                    {item.name}
-                  </span>
                 </div>
               </div>
             );

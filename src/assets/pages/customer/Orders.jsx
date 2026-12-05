@@ -99,6 +99,7 @@ export const Orders = () => {
     ["processing", "To Ship"],
     ["shipped", "To Receive"],
     ["completed", "Completed"],
+    ["canceled", "Cancelled"],
   ];
 
   const filteredOrders = useMemo(

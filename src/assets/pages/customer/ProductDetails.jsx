@@ -72,6 +72,7 @@ export const ProductDetails = () => {
   const [reviewFilterRating, setReviewFilterRating] = useState(0); // 0 = all
   const [reviewFilterVerified, setReviewFilterVerified] = useState(false);
   const [reviewSearchKeyword, setReviewSearchKeyword] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   useEffect(() => {
     dispatch(getProductDetails(id));
@@ -137,6 +138,7 @@ export const ProductDetails = () => {
       rating: data.rating,
       title: (data.title || "").trim(),
       comment: (data.comment || "").trim(),
+      isAnonymous,
     };
     const result = myReview
       ? await dispatch(updateReview(id, payload))
@@ -842,9 +844,17 @@ export const ProductDetails = () => {
               {isAuthenticated && myReview && !editingReview && (
                 <div className="border border-emerald-200 bg-emerald-50/50 rounded-lg p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-bold text-zinc-900">
-                      Your review
-                    </h3>
+                    <div>
+                      <h3 className="text-sm font-bold text-zinc-900">
+                        Your review
+                        <span className="ml-2 text-xs font-medium text-zinc-500">
+                          ·{" "}
+                          {myReview.isAnonymous
+                            ? "Anonymous"
+                            : [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "You"}
+                        </span>
+                      </h3>
+                    </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -1201,10 +1211,26 @@ export const ProductDetails = () => {
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs text-zinc-500">
-                          Posting as <strong className="text-zinc-800 font-medium">{[user?.firstName, user?.lastName].filter(Boolean).join(" ") || "you"}</strong>
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-col gap-1.5">
+                          <span className="text-xs text-zinc-500">
+                            Posting as{" "}
+                            <strong className="text-zinc-800 font-medium">
+                              {isAnonymous
+                                ? "Anonymous"
+                                : [user?.firstName, user?.lastName].filter(Boolean).join(" ") || "you"}
+                            </strong>
+                          </span>
+                          <label className="inline-flex items-center gap-2 text-xs text-zinc-600 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={isAnonymous}
+                              onChange={(e) => setIsAnonymous(e.target.checked)}
+                              className="h-3.5 w-3.5 accent-emerald-600"
+                            />
+                            <span>Post anonymously</span>
+                          </label>
+                        </div>
                         <div className="flex items-center gap-2">
                           {myReview && (
                             <button

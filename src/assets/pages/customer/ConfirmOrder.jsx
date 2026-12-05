@@ -176,7 +176,9 @@ export const ConfirmOrder = () => {
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
             <span className="text-xs text-zinc-500">Payment method</span>
-            <span className="text-xs font-bold text-zinc-900">COD</span>
+            <span className="text-xs font-bold text-zinc-900">
+              {paymentMethod === "qr_payment" ? "QR / Online Payment" : "COD"}
+            </span>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 mt-6">
             <Link
@@ -305,34 +307,11 @@ export const ConfirmOrder = () => {
                         className="rounded-lg border border-zinc-200 bg-white p-3 hover:border-emerald-500 transition-colors cursor-pointer"
                         title="Click to enlarge QR code"
                       >
-                        <svg
-                          viewBox="0 0 100 100"
-                          className="h-32 w-32 text-zinc-900"
-                          aria-label="Wearthly QR Payment Code"
-                        >
-                          <rect width="100" height="100" fill="white" />
-                          <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
-                          <rect x="14" y="14" width="10" height="10" fill="currentColor" />
-                          <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
-                          <rect x="76" y="14" width="10" height="10" fill="currentColor" />
-                          <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
-                          <rect x="14" y="76" width="10" height="10" fill="currentColor" />
-                          <rect x="40" y="10" width="6" height="6" fill="currentColor" />
-                          <rect x="52" y="10" width="6" height="6" fill="currentColor" />
-                          <rect x="40" y="22" width="12" height="6" fill="currentColor" />
-                          <rect x="10" y="40" width="6" height="12" fill="currentColor" />
-                          <rect x="24" y="46" width="10" height="6" fill="currentColor" />
-                          <rect x="40" y="40" width="20" height="20" fill="currentColor" />
-                          <rect x="46" y="46" width="8" height="8" fill="white" />
-                          <rect x="68" y="40" width="10" height="6" fill="currentColor" />
-                          <rect x="84" y="40" width="10" height="12" fill="currentColor" />
-                          <rect x="40" y="68" width="6" height="12" fill="currentColor" />
-                          <rect x="54" y="68" width="12" height="6" fill="currentColor" />
-                          <rect x="74" y="68" width="16" height="6" fill="currentColor" />
-                          <rect x="46" y="84" width="14" height="6" fill="currentColor" />
-                          <rect x="68" y="80" width="10" height="10" fill="currentColor" />
-                          <rect x="84" y="84" width="10" height="6" fill="currentColor" />
-                        </svg>
+                        <img
+                          src="/qrcode.png"
+                          alt="Wearthly QR Payment Code"
+                          className="h-32 w-32 object-contain"
+                        />
                       </button>
                       <button
                         type="button"
@@ -525,34 +504,11 @@ export const ConfirmOrder = () => {
               </button>
             </div>
             <div className="mx-auto inline-block rounded-xl border border-zinc-200 bg-white p-4">
-              <svg
-                viewBox="0 0 100 100"
-                className="h-64 w-64 sm:h-72 sm:w-72 text-zinc-900"
-                aria-label="Wearthly QR Payment Code Enlarged"
-              >
-                <rect width="100" height="100" fill="white" />
-                <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
-                <rect x="14" y="14" width="10" height="10" fill="currentColor" />
-                <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
-                <rect x="76" y="14" width="10" height="10" fill="currentColor" />
-                <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="5" />
-                <rect x="14" y="76" width="10" height="10" fill="currentColor" />
-                <rect x="40" y="10" width="6" height="6" fill="currentColor" />
-                <rect x="52" y="10" width="6" height="6" fill="currentColor" />
-                <rect x="40" y="22" width="12" height="6" fill="currentColor" />
-                <rect x="10" y="40" width="6" height="12" fill="currentColor" />
-                <rect x="24" y="46" width="10" height="6" fill="currentColor" />
-                <rect x="40" y="40" width="20" height="20" fill="currentColor" />
-                <rect x="46" y="46" width="8" height="8" fill="white" />
-                <rect x="68" y="40" width="10" height="6" fill="currentColor" />
-                <rect x="84" y="40" width="10" height="12" fill="currentColor" />
-                <rect x="40" y="68" width="6" height="12" fill="currentColor" />
-                <rect x="54" y="68" width="12" height="6" fill="currentColor" />
-                <rect x="74" y="68" width="16" height="6" fill="currentColor" />
-                <rect x="46" y="84" width="14" height="6" fill="currentColor" />
-                <rect x="68" y="80" width="10" height="10" fill="currentColor" />
-                <rect x="84" y="84" width="10" height="6" fill="currentColor" />
-              </svg>
+              <img
+                src="/qrcode.png"
+                alt="Wearthly QR Payment Code Enlarged"
+                className="h-64 w-64 sm:h-72 sm:w-72 object-contain"
+              />
             </div>
             <p className="text-xs text-zinc-600">
               Amount due: <span className="font-bold text-emerald-700">{fmt(total)}</span>
