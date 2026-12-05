@@ -26,7 +26,7 @@ const formatDate = (value) => {
 export const AdminReviews = () => {
   const dispatch = useDispatch();
   const [filterMode, setFilterMode] = useState("all"); // "all", "public", "hidden"
-  const [lightboxImage, setLightboxImage] = useState("");
+  const [viewingPhotos, setViewingPhotos] = useState([]);
 
   const { loading, reviews: rawReviews } = useSelector(
     (state) => state.adminReviews || {}
@@ -222,26 +222,16 @@ export const AdminReviews = () => {
               </p>
               <p className="text-zinc-600 text-xs mt-1 line-clamp-1">{r.body}</p>
               {Array.isArray(r.images) && r.images.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-1.5">
-                  {r.images.map((img, idx) => (
-                    <button
-                      key={img.publicId || img.url || idx}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setLightboxImage(img.url);
-                      }}
-                      className="h-8 w-8 rounded border border-zinc-200 overflow-hidden bg-white hover:opacity-90 cursor-pointer"
-                      title="View review photo"
-                    >
-                      <img
-                        src={img.url}
-                        alt={`Review photo ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setViewingPhotos(r.images);
+                  }}
+                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                >
+                  View {r.images.length} {r.images.length === 1 ? "photo" : "photos"}
+                </button>
               )}
               <span className="text-[11px] font-mono text-zinc-500 mt-1">
                 Submitted {r.createdAt}
@@ -430,26 +420,46 @@ export const AdminReviews = () => {
         />
       </div>
 
-      {lightboxImage && (
+      {viewingPhotos.length > 0 && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
           role="dialog"
           aria-modal="true"
-          onClick={() => setLightboxImage("")}
+          onClick={() => setViewingPhotos([])}
         >
-          <div className="relative max-w-2xl w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setLightboxImage("")}
-              className="self-end mb-2 rounded-md bg-white/90 px-3 py-1 text-xs font-semibold text-zinc-900 hover:bg-white cursor-pointer"
-            >
-              Close
-            </button>
-            <img
-              src={lightboxImage}
-              alt="Review photo enlarged"
-              className="max-h-[80vh] w-auto rounded-lg object-contain bg-white"
-            />
+          <div
+            className="relative max-w-3xl w-full rounded-xl bg-white p-4 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-zinc-900">
+                Review Photos ({viewingPhotos.length})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setViewingPhotos([])}
+                className="rounded-md border border-zinc-200 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[75vh] overflow-y-auto">
+              {viewingPhotos.map((img, idx) => (
+                <a
+                  key={img.publicId || img.url || idx}
+                  href={img.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block rounded-lg border border-zinc-200 overflow-hidden bg-zinc-50"
+                >
+                  <img
+                    src={img.url}
+                    alt={`Review photo ${idx + 1}`}
+                    className="w-full max-h-80 object-contain bg-white"
+                  />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       )}
