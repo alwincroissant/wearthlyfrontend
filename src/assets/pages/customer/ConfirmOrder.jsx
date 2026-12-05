@@ -324,6 +324,10 @@ export const ConfirmOrder = () => {
                     <div className="space-y-1.5 text-xs text-zinc-600">
                       <p className="font-semibold text-zinc-900">Scan to Pay: Wearthly Store</p>
                       <p>
+                        Receiver name:{" "}
+                        <span className="font-semibold text-zinc-900">Jelliane L.</span>
+                      </p>
+                      <p>
                         Amount due:{" "}
                         <span className="font-bold text-emerald-700">{fmt(total)}</span>
                       </p>
@@ -510,9 +514,14 @@ export const ConfirmOrder = () => {
                 className="h-64 w-64 sm:h-72 sm:w-72 object-contain"
               />
             </div>
-            <p className="text-xs text-zinc-600">
-              Amount due: <span className="font-bold text-emerald-700">{fmt(total)}</span>
-            </p>
+            <div className="space-y-1 text-xs text-zinc-600">
+              <p>
+                Receiver name: <span className="font-semibold text-zinc-900">Jelliane L.</span>
+              </p>
+              <p>
+                Amount due: <span className="font-bold text-emerald-700">{fmt(total)}</span>
+              </p>
+            </div>
           </div>
         </div>
       )}
