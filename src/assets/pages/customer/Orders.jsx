@@ -368,7 +368,12 @@ export const Orders = () => {
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-700">
-                  {statusCopy[activeOrder.orderStatus] || "Your order status has been updated."}
+                  {activeOrder.orderStatus === "canceled" &&
+                  activeOrder.paymentMethod === "qr_payment" &&
+                  activeOrder.paymentProof?.status === "rejected"
+                    ? activeOrder.paymentProof?.reviewNote ||
+                      "This order failed and was automatically canceled due to QR payment verification issues."
+                    : statusCopy[activeOrder.orderStatus] || "Your order status has been updated."}
                 </p>
               </section>
 

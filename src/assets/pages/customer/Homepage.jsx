@@ -342,7 +342,7 @@ export const Homepage = ({ onNavigate }) => {
                 <div className="relative rounded-xl overflow-hidden aspect-[4/5] bg-zinc-900 shadow-2xl">
                   <img
                     src="/1.jpg"
-                    alt="Wearthly model"
+                    alt="Woman wearing a lilac sleeveless vest and matching trousers, holding a floral lilac tote bag with black sunglasses and heels"
                     className="w-full h-full object-cover object-center"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
@@ -375,21 +375,21 @@ export const Homepage = ({ onNavigate }) => {
                   <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800">
                     <img
                       src="/2.jpg"
-                      alt="Wearthly model story 1"
+                      alt="Back-angle view of a woman in a lilac sleeveless vest and trousers carrying a floral lilac tote bag"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800">
                     <img
                       src="/3.jpg"
-                      alt="Wearthly model story 2"
+                      alt="Woman in a lilac vest and trousers layered with a black blazer, holding a black leather handbag and adjusting sunglasses"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="aspect-[3/4] rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800">
                     <img
                       src="/4.jpg"
-                      alt="Wearthly model story 3"
+                      alt="Woman in a lilac sleeveless vest and matching trousers with a lilac tote bag on her shoulder, looking to the side"
                       className="w-full h-full object-cover"
                     />
                   </div>
