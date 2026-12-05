@@ -29,18 +29,20 @@ export const AdminOrders = () => {
   const [selectedStatus, setSelectedStatus] = useState("");
   const [actionError, setActionError] = useState("");
   const [reviewingProof, setReviewingProof] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
 
   useEffect(() => {
     dispatch(getAdminOrders());
   }, [dispatch]);
 
-  const handleReviewPaymentProof = async (decision) => {
+  const handleReviewPaymentProof = async (decision, reviewNote = "") => {
     if (!selectedOrder) return;
     setReviewingProof(true);
     try {
       const { data } = await axios.put(
         `${API}/admin/order/${selectedOrder._id}/payment-proof`,
-        { decision },
+        { decision, reviewNote },
         { withCredentials: true },
       );
       toast.success(
@@ -48,6 +50,10 @@ export const AdminOrders = () => {
       );
       if (data?.order) {
         setSelectedOrder(data.order);
+      }
+      if (decision === "reject") {
+        setShowRejectModal(false);
+        setRejectReason("");
       }
       dispatch(getAdminOrders());
     } catch (err) {
@@ -232,20 +238,37 @@ export const AdminOrders = () => {
                       <button
                         type="button"
                         onClick={() => handleReviewPaymentProof("approve")}
-                        disabled={reviewingProof || selectedOrder.paymentProof.status === "approved"}
+                        disabled={
+                          reviewingProof ||
+                          selectedOrder.paymentProof.status === "approved" ||
+                          ["completed", "delivered", "canceled"].includes(selectedOrder.orderStatus)
+                        }
                         className="rounded bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-40 cursor-pointer"
                       >
                         {reviewingProof ? "Saving..." : "Approve Payment"}
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleReviewPaymentProof("reject")}
-                        disabled={reviewingProof || selectedOrder.paymentProof.status === "rejected"}
+                        onClick={() => {
+                          setRejectReason("");
+                          setShowRejectModal(true);
+                        }}
+                        disabled={
+                          reviewingProof ||
+                          selectedOrder.paymentProof.status === "rejected" ||
+                          ["completed", "delivered", "canceled"].includes(selectedOrder.orderStatus)
+                        }
                         className="rounded border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-40 cursor-pointer"
                       >
                         Reject Payment
                       </button>
                     </div>
+                    {["completed", "delivered", "canceled"].includes(selectedOrder.orderStatus) && (
+                      <p className="text-[11px] text-zinc-500">
+                        Payment verification is locked because this order is already{" "}
+                        {selectedOrder.orderStatus === "completed" ? "delivered" : selectedOrder.orderStatus}.
+                      </p>
+                    )}
                   </div>
                 )}
               </section>
@@ -282,6 +305,57 @@ export const AdminOrders = () => {
               </section>
               <button type="button" onClick={() => openReceipt(selectedOrder._id)} className="w-full rounded bg-zinc-900 text-white py-2.5 font-semibold">
                 Open PDF receipt
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRejectModal && selectedOrder && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !reviewingProof && setShowRejectModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900">Reject QR Payment</h3>
+              <p className="text-xs text-zinc-500 mt-1">
+                Rejecting this payment will automatically cancel the order due to payment issues.
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                Reason for rejection
+              </label>
+              <textarea
+                rows={3}
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="e.g., Screenshot is unclear, wrong amount, or invalid reference..."
+                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs text-zinc-900 focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowRejectModal(false)}
+                disabled={reviewingProof}
+                className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleReviewPaymentProof("reject", rejectReason)}
+                disabled={reviewingProof}
+                className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-40 cursor-pointer"
+              >
+                {reviewingProof ? "Rejecting..." : "Confirm Rejection"}
               </button>
             </div>
           </div>

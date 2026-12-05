@@ -73,6 +73,8 @@ export const ProductDetails = () => {
   const [reviewFilterVerified, setReviewFilterVerified] = useState(false);
   const [reviewSearchKeyword, setReviewSearchKeyword] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [reviewImages, setReviewImages] = useState([]);
+  const [lightboxImage, setLightboxImage] = useState("");
 
   useEffect(() => {
     dispatch(getProductDetails(id));
@@ -106,6 +108,8 @@ export const ProductDetails = () => {
 
   const resetReviewForm = () => {
     resetReview({ rating: 0, title: "", comment: "" });
+    setReviewImages([]);
+    setIsAnonymous(false);
     setEditingReview(false);
   };
 
@@ -116,7 +120,32 @@ export const ProductDetails = () => {
       title: myReview.title || "",
       comment: myReview.comment || "",
     });
+    setReviewImages(myReview.images || []);
+    setIsAnonymous(Boolean(myReview.isAnonymous));
     setEditingReview(true);
+  };
+
+  const handleReviewImageUpload = (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const remaining = 5 - reviewImages.length;
+    if (remaining <= 0) {
+      toast.warning("You can upload up to 5 photos per review.");
+      return;
+    }
+    files.slice(0, remaining).forEach((file) => {
+      if (!file.type.startsWith("image/")) return;
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error(`${file.name} is larger than 5 MB.`);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        setReviewImages((prev) => (prev.length < 5 ? [...prev, String(reader.result || "")] : prev));
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = "";
   };
 
   const handleDeleteReview = async () => {
@@ -139,6 +168,7 @@ export const ProductDetails = () => {
       title: (data.title || "").trim(),
       comment: (data.comment || "").trim(),
       isAnonymous,
+      images: reviewImages,
     };
     const result = myReview
       ? await dispatch(updateReview(id, payload))
@@ -904,6 +934,24 @@ export const ProductDetails = () => {
                       {myReview.comment}
                     </p>
                   )}
+                  {Array.isArray(myReview.images) && myReview.images.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {myReview.images.map((img, idx) => (
+                        <button
+                          key={img.publicId || img.url || idx}
+                          type="button"
+                          onClick={() => setLightboxImage(img.url)}
+                          className="h-16 w-16 rounded-md overflow-hidden border border-zinc-200 bg-white hover:opacity-90 cursor-pointer"
+                        >
+                          <img
+                            src={img.url}
+                            alt={`Review photo ${idx + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1064,6 +1112,24 @@ export const ProductDetails = () => {
                               {r.comment}
                             </p>
                           )}
+                          {Array.isArray(r.images) && r.images.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              {r.images.map((img, idx) => (
+                                <button
+                                  key={img.publicId || img.url || idx}
+                                  type="button"
+                                  onClick={() => setLightboxImage(img.url)}
+                                  className="h-16 w-16 rounded-md overflow-hidden border border-zinc-200 bg-white hover:opacity-90 cursor-pointer"
+                                >
+                                  <img
+                                    src={img.url}
+                                    alt={`Review photo ${idx + 1}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </li>
                     );
@@ -1211,6 +1277,39 @@ export const ProductDetails = () => {
                           </p>
                         )}
                       </div>
+                      <div className="space-y-2">
+                        <label className="block text-xs font-medium text-zinc-700">
+                          Add photos (optional, up to 5)
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          onChange={handleReviewImageUpload}
+                          disabled={reviewImages.length >= 5}
+                          className="block w-full text-xs text-zinc-600 file:mr-3 file:rounded-md file:border file:border-zinc-300 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-zinc-700 hover:file:bg-zinc-100 cursor-pointer disabled:opacity-50"
+                        />
+                        {reviewImages.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {reviewImages.map((img, idx) => {
+                              const src = typeof img === "string" ? img : img.url;
+                              return (
+                                <div key={idx} className="relative h-16 w-16 rounded-md overflow-hidden border border-zinc-200 bg-white">
+                                  <img src={src} alt={`Upload preview ${idx + 1}`} className="h-full w-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => setReviewImages((prev) => prev.filter((_, i) => i !== idx))}
+                                    className="absolute top-0.5 right-0.5 h-4 w-4 rounded-full bg-zinc-900/80 text-white text-[10px] leading-none flex items-center justify-center cursor-pointer"
+                                    aria-label="Remove photo"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-col gap-1.5">
                           <span className="text-xs text-zinc-500">
@@ -1262,6 +1361,30 @@ export const ProductDetails = () => {
           </div>
         </section>
       </main>
+
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxImage("")}
+        >
+          <div className="relative max-w-2xl w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setLightboxImage("")}
+              className="self-end mb-2 rounded-md bg-white/90 px-3 py-1 text-xs font-semibold text-zinc-900 hover:bg-white cursor-pointer"
+            >
+              Close
+            </button>
+            <img
+              src={lightboxImage}
+              alt="Review photo enlarged"
+              className="max-h-[80vh] w-auto rounded-lg object-contain bg-white"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
