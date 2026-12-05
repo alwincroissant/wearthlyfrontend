@@ -308,7 +308,7 @@ export const ConfirmOrder = () => {
                         title="Click to enlarge QR code"
                       >
                         <img
-                          src="/qrcode.png"
+                          src="/qrcode.jpg"
                           alt="Wearthly QR Payment Code"
                           className="h-32 w-32 object-contain"
                         />
@@ -505,7 +505,7 @@ export const ConfirmOrder = () => {
             </div>
             <div className="mx-auto inline-block rounded-xl border border-zinc-200 bg-white p-4">
               <img
-                src="/qrcode.png"
+                src="/qrcode.jpg"
                 alt="Wearthly QR Payment Code Enlarged"
                 className="h-64 w-64 sm:h-72 sm:w-72 object-contain"
               />
