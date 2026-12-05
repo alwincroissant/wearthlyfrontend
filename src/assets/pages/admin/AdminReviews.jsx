@@ -26,6 +26,7 @@ const formatDate = (value) => {
 export const AdminReviews = () => {
   const dispatch = useDispatch();
   const [filterMode, setFilterMode] = useState("all"); // "all", "public", "hidden"
+  const [lightboxImage, setLightboxImage] = useState("");
 
   const { loading, reviews: rawReviews } = useSelector(
     (state) => state.adminReviews || {}
@@ -53,6 +54,7 @@ export const AdminReviews = () => {
           rating: r.rating,
           title: r.title,
           body: r.comment,
+          images: Array.isArray(r.images) ? r.images : [],
           createdAt: formatDate(r.createdAt),
           isVerifiedPurchase: r.isVerifiedPurchase,
           isHidden: r.isHidden,
@@ -219,6 +221,28 @@ export const AdminReviews = () => {
                 {r.title}
               </p>
               <p className="text-zinc-600 text-xs mt-1 line-clamp-1">{r.body}</p>
+              {Array.isArray(r.images) && r.images.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {r.images.map((img, idx) => (
+                    <button
+                      key={img.publicId || img.url || idx}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setLightboxImage(img.url);
+                      }}
+                      className="h-8 w-8 rounded border border-zinc-200 overflow-hidden bg-white hover:opacity-90 cursor-pointer"
+                      title="View review photo"
+                    >
+                      <img
+                        src={img.url}
+                        alt={`Review photo ${idx + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
               <span className="text-[11px] font-mono text-zinc-500 mt-1">
                 Submitted {r.createdAt}
               </span>
@@ -405,6 +429,30 @@ export const AdminReviews = () => {
           sx={adminDataGridSx}
         />
       </div>
+
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxImage("")}
+        >
+          <div className="relative max-w-2xl w-full flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setLightboxImage("")}
+              className="self-end mb-2 rounded-md bg-white/90 px-3 py-1 text-xs font-semibold text-zinc-900 hover:bg-white cursor-pointer"
+            >
+              Close
+            </button>
+            <img
+              src={lightboxImage}
+              alt="Review photo enlarged"
+              className="max-h-[80vh] w-auto rounded-lg object-contain bg-white"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
