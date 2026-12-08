@@ -554,7 +554,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
               All time
             </span>
             <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight text-balance">
-              Inventory and financials
+              Inventory and Financials
             </h2>
           </div>
 
@@ -718,7 +718,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
         <div className="p-6 border-b border-zinc-100 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-zinc-900 tracking-tight text-balance">
-              Sales and revenue
+              Sales and Revenue
             </h2>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -931,7 +931,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
             <span className="text-xl font-bold font-mono text-zinc-900 mt-0.5 block">
               {rangeSummary.totalUnits} units
             </span>
-            <span className="text-[10px] text-zinc-500">Bikes, parts and accessories</span>
+            <span className="text-[10px] text-zinc-500">Clothing and accessories</span>
           </div>
         </div>
 
@@ -1088,49 +1088,12 @@ export const AdminDashboard = ({ onSelectOrder }) => {
         )}
       </section>
 
-      {/* Underwriting queue */}
-      <section className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-zinc-900">
-          <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight text-balance">
-            Installment credit screening
-          </h2>
-          <Link
-            to="/admin/orders"
-            className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold cursor-pointer"
-          >
-            Open order workflow
-          </Link>
-        </div>
-
-        <div className="border border-zinc-200 bg-white rounded overflow-hidden">
-          {pendingApprovals.length === 0 ? (
-            <div className="p-8 text-center text-xs text-zinc-500 space-y-1">
-              <p className="font-semibold text-zinc-900">No pending credit applications.</p>
-              <p>Every submitted application has been decided.</p>
-            </div>
-          ) : (
-            <DataGrid
-              rows={pendingApprovals}
-              columns={approvalColumns}
-              getRowId={(row) => row._id || row.id}
-              rowHeight={68}
-              pageSizeOptions={[5, 10]}
-              initialState={{
-                pagination: { paginationModel: { pageSize: 5 } },
-              }}
-              autoHeight
-              sx={adminDataGridSx}
-            />
-          )}
-        </div>
-      </section>
-
       {/* Recent orders and low stock */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
         <div className="lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-zinc-900">
             <h2 className="text-base font-bold text-zinc-900 tracking-tight text-balance">
-              Recent orders
+              Recent Orders
             </h2>
             <Link
               to="/admin/orders"
@@ -1160,7 +1123,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
           <div className="flex items-center justify-between pb-2 border-b border-zinc-900">
             <h2 className="text-base font-bold text-zinc-900 tracking-tight flex items-center gap-2">
               <span className="w-2 h-2 rounded-sm bg-rose-600 shrink-0" />
-              <span className="text-balance">Low stock</span>
+              <span className="text-balance">Low Stock</span>
             </h2>
             <Link
               to="/admin/inventory"
@@ -1218,7 +1181,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
         <div className="flex items-center justify-between pb-2 border-b border-zinc-900">
           <h2 className="text-base font-bold text-zinc-900 tracking-tight flex items-center gap-2">
             <span className="w-2 h-2 rounded-sm bg-emerald-600 shrink-0" />
-            <span className="text-balance">Recent stock activity</span>
+            <span className="text-balance">Recent Stock Activity</span>
           </h2>
           <div className="flex items-center gap-3">
             {(recentStockActivity.length || recentRestocks.length) > 6 && (

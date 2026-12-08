@@ -1237,7 +1237,7 @@ export const AdminProducts = () => {
             Products and stock
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Manage motorcycles, OEM parts, accessories, and stock levels.
+            Manage clothing, accessories, and stock levels.
           </p>
         </div>
         <button

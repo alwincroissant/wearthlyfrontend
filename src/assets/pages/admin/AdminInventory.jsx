@@ -996,7 +996,7 @@ export const AdminInventory = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 text-balance">
-            Inventory and suppliers
+            Inventory and Suppliers
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
             Stock movements, count adjustments, and supplier restock orders.
