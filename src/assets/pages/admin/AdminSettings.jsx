@@ -377,7 +377,7 @@ export const AdminSettings = () => {
               Baseline parameters
             </span>
             <h2 className="text-base font-bold text-zinc-900 tracking-tight text-balance">
-              Taxation, inventory, and cancellation rules
+              Taxation, Inventory, and Cancellation Rules
             </h2>
           </div>
 
@@ -468,7 +468,7 @@ export const AdminSettings = () => {
               Contractual enforcement
             </span>
             <h2 className="text-base font-bold text-zinc-900 tracking-tight text-balance">
-              Late payment penalties and delinquency rules
+              Late Payment Penalties and Delinquency Rules
             </h2>
           </div>
 
@@ -569,7 +569,7 @@ export const AdminSettings = () => {
                 Active financing tenures
               </span>
               <h2 className="text-base font-bold text-zinc-900 tracking-tight text-balance">
-                Installment plans
+                Installment Plans
               </h2>
             </div>
             <button

@@ -502,7 +502,7 @@ export const AdminPayments = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 text-balance">
-            Payments and schedules
+            Payments and Schedules
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
             Record cash and bank collections, track installment schedules, and apply penalties to overdue accounts.
@@ -641,7 +641,7 @@ export const AdminPayments = () => {
           >
             <div className="p-4 border-b border-zinc-200 flex items-center justify-between gap-3 bg-zinc-50">
               <h2 id="record-collection-heading" className="text-sm font-bold text-zinc-900">
-                Record collection
+                Record Collection
               </h2>
               <button
                 type="button"

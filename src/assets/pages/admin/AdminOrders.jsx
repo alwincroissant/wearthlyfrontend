@@ -173,7 +173,7 @@ export const AdminOrders = () => {
             </div>
             <div className="p-5 space-y-5 text-sm">
               <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                <h3 className="text-xs uppercase tracking-wider font-bold text-emerald-800 mb-2">Fulfillment status</h3>
+                <h3 className="text-xs uppercase tracking-wider font-bold text-emerald-800 mb-2">Fulfillment Status</h3>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <select
                     value={selectedStatus}

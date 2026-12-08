@@ -921,7 +921,7 @@ export const AdminDispatch = () => {
             <div className="flex items-start justify-between gap-4 border-b border-zinc-200 p-5">
               <div>
                 <h2 className="text-sm font-bold text-zinc-900">
-                  Review pickup evidence
+                  Review Pickup Evidence
                 </h2>
                 <p className="mt-1 text-xs text-zinc-500">
                   Order {reviewOrder.orderNumber}

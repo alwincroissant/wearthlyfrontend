@@ -463,7 +463,7 @@ const ProductModal = ({
       >
         <div className="p-4 border-b border-zinc-200 flex items-center justify-between gap-3 bg-zinc-50">
           <h2 id="product-modal-heading" className="text-sm font-bold text-zinc-900">
-            {isEdit ? "Edit product" : "Add product"}
+            {isEdit ? "Edit Product" : "Add Product"}
           </h2>
           <button
             type="button"
@@ -1220,21 +1220,11 @@ export const AdminProducts = () => {
 
   return (
     <div className="space-y-6">
-      {/* Catalog subnavigation */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-3">
-        <Link
-          to="/admin/products"
-          className="px-4 py-2 rounded text-xs font-semibold bg-emerald-600 text-white"
-        >
-          Products ({products.length})
-        </Link>
-      </div>
-
       {/* Title and actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 text-balance">
-            Products and stock
+            Products and Stock
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
             Manage clothing, accessories, and stock levels.

@@ -410,7 +410,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 text-balance">
-            Wearthly overview
+            Wearthly Overview
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
             Orders, product performance, and stock levels for the current period.
@@ -469,7 +469,7 @@ export const AdminDashboard = ({ onSelectOrder }) => {
               All time
             </span>
             <h2 className="text-base sm:text-lg font-bold text-zinc-900 tracking-tight text-balance">
-              Cash flow
+              Cash Flow
             </h2>
           </div>
         </div>

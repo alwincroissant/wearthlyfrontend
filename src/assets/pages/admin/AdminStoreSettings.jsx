@@ -1,7 +1,7 @@
 export const AdminStoreSettings = () => (
   <div className="p-4 sm:p-6 space-y-6">
     <div>
-      <h1 className="text-xl font-bold text-zinc-900">Store information</h1>
+      <h1 className="text-xl font-bold text-zinc-900">Store Information</h1>
       <p className="text-xs text-zinc-500 mt-1">
         Wearthly storefront details and direct-order operations.
       </p>
