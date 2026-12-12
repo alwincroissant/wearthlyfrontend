@@ -321,6 +321,74 @@ export const About = () => {
           </section>
         </ScrollReveal>
 
+        {/* The Team Behind Wearthly */}
+        <ScrollReveal threshold={0.08} duration={400}>
+          <section className="space-y-8">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] font-semibold text-emerald-700">
+                The Team Behind Wearthly
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
+                Meet the creative minds behind our brand
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[
+                {
+                  name: "Sophia Mendoza",
+                  role: "Project Leader",
+                  image: "/authors/sophia.jpeg",
+                  bio: "Leads the overall vision, coordination, and execution of Wearthly's collections and initiatives.",
+                },
+                {
+                  name: "Althea I. Atienza",
+                  role: "Website Design Coordinator",
+                  image: "/authors/althea.png",
+                  bio: "Shapes Wearthly's digital experience, ensuring a clean, intuitive, and thoughtful storefront.",
+                },
+                {
+                  name: "Chjelzea Marie M. Sergio",
+                  role: "Content Creator",
+                  image: "/authors/chjelzea.jpg",
+                  bio: "Contributes creative ideas and helps shape the brand's visual identity through design and content development.",
+                },
+                {
+                  name: "Jelliane Lachica",
+                  role: "Product and Business Manager",
+                  image: "/authors/jelliane.jpg",
+                  bio: "Oversees product curation, quality standards, and day-to-day business operations.",
+                },
+              ].map((member) => (
+                <div
+                  key={member.name}
+                  className="bg-white border border-zinc-200 rounded-lg overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[4/5] w-full bg-zinc-100 overflow-hidden">
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="w-full h-full object-cover object-top"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="p-4 space-y-1.5 flex-1 flex flex-col">
+                    <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-wide">
+                      {member.name}
+                    </h3>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                      {member.role}
+                    </p>
+                    <p className="text-xs text-zinc-600 leading-relaxed pt-1">
+                      {member.bio}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </ScrollReveal>
+
         {/* Flagship Studio & Contact */}
         <section id="contact" className="bg-zinc-950 text-white p-7 sm:p-10 rounded-xl border border-zinc-800 space-y-8 scroll-mt-24">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-800">
