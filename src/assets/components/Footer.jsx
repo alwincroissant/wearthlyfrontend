@@ -139,12 +139,8 @@ export const Footer = () => {
         </div>
 
         {/* Sub-Footer */}
-        <div className="mt-8 pt-5 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-400">
-          <div className="flex items-center gap-2">
-            <span>© 2026 Wearthly. All rights reserved.</span>
-          </div>
-
-          <div className="flex items-center gap-5 text-zinc-500">
+        <div className="mt-8 pt-5 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-black">
+          <div className="flex items-center gap-5 text-black">
             <button
               type="button"
               onClick={() => setLegalDocument("terms")}
@@ -161,6 +157,10 @@ export const Footer = () => {
             >
               Privacy Policy
             </button>
+          </div>
+
+          <div className="flex items-center gap-2 text-black">
+            <span>© 2026 Wearthly. All rights reserved.</span>
           </div>
         </div>
       </div>

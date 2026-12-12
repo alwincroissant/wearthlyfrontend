@@ -189,7 +189,7 @@ export const Shop = () => {
         {/* Catalog Layout: Integrated Sidebar Filter + Unboxed Directory */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
           {/* Left Filter Column - Integrated without card wrapper, sticky on scroll */}
-          <aside className="lg:col-span-1 lg:border-r lg:border-zinc-200 lg:pr-6 space-y-6 lg:sticky lg:top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain">
+          <aside className="lg:col-span-1 lg:border-r lg:border-zinc-200 lg:pr-6 space-y-4 lg:sticky lg:top-20 self-start">
             {/* Search Filter */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-zinc-900 uppercase tracking-wider">

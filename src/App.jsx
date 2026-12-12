@@ -53,6 +53,14 @@ const DashboardRedirect = () => {
   return <Navigate to="/" replace />;
 };
 
+// Redirects already-authenticated users away from guest-only pages (/login, /register).
+const GuestRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useSelector((state) => state.auth);
+  if (loading) return null;
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  return children;
+};
+
 // Keeps pending/rejected applicants on their status page, and approved riders
 // inside the rider dashboard instead of the customer storefront/account pages.
 const CustomerGate = ({ children }) => {
@@ -227,8 +235,25 @@ function App() {
             <Route path="/admin/settings" element={<AdminStoreSettings />} />
           </Route>
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          {/* Auth routes — with navigation menu, blocked when already authenticated */}
+          <Route element={<Layout />}>
+            <Route
+              path="/login"
+              element={
+                <GuestRoute>
+                  <Login />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <GuestRoute>
+                  <Register />
+                </GuestRoute>
+              }
+            />
+          </Route>
           <Route path="/dashboard" element={<DashboardRedirect />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
