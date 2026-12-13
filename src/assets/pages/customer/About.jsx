@@ -236,11 +236,11 @@ export const About = () => {
                   key={member.name}
                   className="bg-white border border-zinc-200 rounded-lg overflow-hidden flex flex-col"
                 >
-                  <div className="aspect-[4/5] w-full bg-zinc-100 overflow-hidden flex items-center justify-center">
+                  <div className="aspect-square w-full bg-white overflow-hidden">
                     <img
                       src={member.image}
                       alt={member.name}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover object-top"
                       loading="lazy"
                     />
                   </div>
