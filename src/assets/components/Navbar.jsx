@@ -155,7 +155,7 @@ export const Navbar = ({ currentPage }) => {
     >
       <div className="relative max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
         {/* Brand & Main Navigation */}
-        <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+        <div className="flex shrink-0 items-center gap-4 lg:gap-6">
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2.5 cursor-pointer focus:outline-none group"
@@ -214,12 +214,12 @@ export const Navbar = ({ currentPage }) => {
         </div>
 
         {/* Right Section: Cart Button & User Account Menu */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           {!restrictToRiderFlow && (
             <>
               <form
             onSubmit={handleSearch}
-            className={`flex shrink-0 items-center w-28 max-[400px]:w-24 sm:w-40 lg:w-48 xl:w-60 h-9 rounded-full border overflow-hidden transition-colors ${
+            className={`flex items-center min-w-0 w-24 sm:w-40 lg:w-48 xl:w-60 h-9 rounded-full border overflow-hidden transition-colors ${
               overDark
                 ? "border-white/25 bg-white/10 text-white focus-within:border-white/60 focus-within:bg-white/15"
                 : "border-zinc-200 bg-white text-zinc-700 shadow-sm focus-within:border-emerald-500"
