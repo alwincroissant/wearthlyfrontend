@@ -203,7 +203,7 @@ export const Shop = () => {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Search name, model, spec..."
+                  placeholder="Search clothing, bags, accessories..."
                   className="w-full h-9 px-3 pr-8 text-xs text-zinc-900 bg-zinc-50 border border-zinc-300 rounded-md focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
                 />
                 {searchQuery && (

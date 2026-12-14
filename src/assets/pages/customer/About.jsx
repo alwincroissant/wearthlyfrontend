@@ -34,9 +34,9 @@ const FAQ_DATA = [
   {
     id: "faq-payments",
     category: "Orders and Payments",
-    question: "What payment method do you accept?",
+    question: "What payment methods do you accept?",
     answer:
-      "Wearthly keeps checkout simple with one straightforward transaction method and clear order confirmation.",
+      "WEARTHLY accepts two payment methods: Online Payment and Cash on Delivery (COD). Customers can choose their preferred payment option during checkout for a convenient shopping experience.",
   },
   {
     id: "faq-returns",
