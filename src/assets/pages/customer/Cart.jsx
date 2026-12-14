@@ -51,14 +51,19 @@ export const Cart = () => {
                 <button type="button" onClick={() => setShowClearConfirm(true)} className="text-xs text-red-600 hover:underline">Clear cart</button>
               </div>
               {cartItems.map((item) => (
-                <div key={item.cartItemId} className="p-4 flex gap-4">
-                  <input type="checkbox" checked={!!item.selected} onChange={(event) => dispatch(selectCartItem(item.cartItemId, event.target.checked))} className="mt-1 accent-emerald-600" />
-                  <div className="w-20 h-20 rounded-lg bg-zinc-100 overflow-hidden shrink-0 flex items-center justify-center">
+                <div key={item.cartItemId} className="p-3 sm:p-4 flex gap-3 sm:gap-4 items-start">
+                  <input type="checkbox" checked={!!item.selected} onChange={(event) => dispatch(selectCartItem(item.cartItemId, event.target.checked))} className="mt-1 accent-emerald-600 shrink-0" />
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-zinc-100 overflow-hidden shrink-0 flex items-center justify-center">
                     {item.image ? <img src={item.image} alt={item.name} className="w-full h-full object-cover" /> : <ProductImagePlaceholder category={item.category} name={item.name} brand={item.brand} compact />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-700">{item.brand || "Wearthly"}</p>
-                    <h2 className="font-bold text-sm mt-1">{item.name}</h2>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-700">{item.brand || "Wearthly"}</p>
+                        <h2 className="font-bold text-sm mt-0.5 break-words">{item.name}</h2>
+                      </div>
+                      <p className="font-bold text-sm shrink-0 sm:hidden">{fmt(item.price * (item.quantity || 1))}</p>
+                    </div>
                     {item.availableSizes?.length > 0 ? (
                       <div className="mt-1.5 flex items-center gap-2">
                         <label htmlFor={`size-${item.cartItemId}`} className="text-[11px] font-medium text-zinc-500">
@@ -97,11 +102,11 @@ export const Cart = () => {
                       <button type="button" onClick={() => dispatch(removeFromCart(item.cartItemId))} className="text-xs text-zinc-400 hover:text-red-600 ml-2">Remove</button>
                     </div>
                   </div>
-                  <p className="font-bold text-sm">{fmt(item.price * (item.quantity || 1))}</p>
+                  <p className="hidden sm:block font-bold text-sm shrink-0">{fmt(item.price * (item.quantity || 1))}</p>
                 </div>
               ))}
             </section>
-            <aside className="lg:col-span-4 bg-white border border-zinc-200 rounded-xl p-5 sticky top-6">
+            <aside className="lg:col-span-4 bg-white border border-zinc-200 rounded-xl p-5 lg:sticky lg:top-6">
               <h2 className="font-bold">Order summary</h2>
               <div className="flex justify-between text-sm mt-5"><span className="text-zinc-500">Selected items</span><span>{selected.length}</span></div>
               <div className="flex justify-between font-bold text-lg mt-3 pt-3 border-t"><span>Total</span><span>{fmt(subtotal)}</span></div>

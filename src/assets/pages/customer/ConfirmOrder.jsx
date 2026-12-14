@@ -21,7 +21,7 @@ export const ConfirmOrder = () => {
   const [showQrModal, setShowQrModal] = useState(false);
   const notified = useRef(false);
   const selectedItems = useMemo(() => cartItems.filter((item) => item.selected), [cartItems]);
-  const shippingFee = shippingInfo?.fulfillmentMethod === "delivery" ? 350 : 0;
+  const shippingFee = shippingInfo?.fulfillmentMethod === "delivery" ? 85 : 0;
   const itemsTotal = selectedItems.reduce(
     (sum, item) => sum + (item.price || 0) * (item.quantity || 1),
     0,
@@ -200,20 +200,20 @@ export const ConfirmOrder = () => {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 py-4 sm:py-8 px-4 sm:px-6">
       <main className="max-w-6xl mx-auto">
         <CheckoutStepper activeStep={2} />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <section className="lg:col-span-7 bg-white border border-zinc-200 rounded-xl shadow-xs divide-y divide-zinc-100 overflow-hidden">
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <h1 className="text-xl font-bold tracking-tight text-zinc-900">Review and place order</h1>
               <p className="text-xs text-zinc-500 mt-1">
                 Check your delivery details and confirm your order.
               </p>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-4 sm:p-6 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                   Delivery details
@@ -243,7 +243,7 @@ export const ConfirmOrder = () => {
               </div>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="p-4 sm:p-6 space-y-3">
               <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                 Payment method
               </h2>

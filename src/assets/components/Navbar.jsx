@@ -219,7 +219,7 @@ export const Navbar = ({ currentPage }) => {
             <>
               <form
             onSubmit={handleSearch}
-            className={`flex shrink-0 items-center w-24 max-[400px]:w-20 sm:w-40 lg:w-48 xl:w-60 h-9 rounded-full border transition-colors ${
+            className={`flex shrink-0 items-center w-28 max-[400px]:w-24 sm:w-40 lg:w-48 xl:w-60 h-9 rounded-full border overflow-hidden transition-colors ${
               overDark
                 ? "border-white/25 bg-white/10 text-white focus-within:border-white/60 focus-within:bg-white/15"
                 : "border-zinc-200 bg-white text-zinc-700 shadow-sm focus-within:border-emerald-500"
@@ -251,7 +251,7 @@ export const Navbar = ({ currentPage }) => {
             />
             <button
               type="submit"
-              className={`mr-1 rounded-full px-1.5 sm:px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+              className={`hidden sm:inline-flex shrink-0 mr-1 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
                 overDark
                   ? "bg-white/15 text-white hover:bg-white/25"
                   : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
@@ -657,7 +657,7 @@ export const Navbar = ({ currentPage }) => {
 
       {/* Mobile Sub-Navigation Bar */}
       <div
-        className={`md:hidden border-t px-4 py-2 flex items-center justify-between text-xs font-medium overflow-x-auto gap-2 ${subnavTone}`}
+        className={`lg:hidden border-t px-4 py-2 flex items-center justify-between text-xs font-medium overflow-x-auto gap-2 ${subnavTone}`}
       >
         <Link
           to="/"

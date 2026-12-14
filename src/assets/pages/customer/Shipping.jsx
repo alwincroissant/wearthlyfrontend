@@ -304,7 +304,7 @@ export const Shipping = () => {
   );
 
   const shippingFee =
-    350;
+    85;
   const grandTotal =
     partsTotal + motoCashTotal + shippingFee;
 
@@ -396,7 +396,7 @@ export const Shipping = () => {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased py-8">
+    <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased py-4 sm:py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Progress Stepper Bar */}
         <CheckoutStepper activeStep={1} />
@@ -410,7 +410,7 @@ export const Shipping = () => {
               noValidate
             >
               {/* Header */}
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <h1 className="text-xl font-bold tracking-tight text-zinc-900">
                   Fulfillment & Contact Details
                 </h1>
@@ -420,7 +420,7 @@ export const Shipping = () => {
               </div>
 
               {/* Section 1: Customer Contact */}
-              <div className="p-6 space-y-4">
+              <div className="p-4 sm:p-6 space-y-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                   1. Contact Information
                 </h2>
